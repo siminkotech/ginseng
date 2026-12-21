@@ -1,0 +1,21 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Administration GINSENG</title><link rel="stylesheet" href="style.css">
+<header><div class="w"><span class="brand">Administration</span><button class="b" id="save" hidden>Enregistrer</button><a href="/" target="_blank">Voir le site</a></div></header>
+<main class="w"><form id="login"><h2>Connexion</h2><input type="password" id="pw" placeholder="Mot de passe" required><button class="b">Entrer</button></form><p id="msg" role="status"></p><div id="ed"></div><div id="ord"></div></main>
+<script>
+const $=s=>document.querySelector(s);let C,sha,pw,dirty=false;
+const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
+async function api(u,o={}){const r=await fetch(u,{...o,headers:{authorization:'Bearer '+pw,...o.headers}}),d=await r.json();if(!r.ok)throw Error(d.erreur||'Erreur');return d}
+const say=t=>$('#msg').textContent=t,change=()=>{dirty=true;say('Modifications non enregistrées')};
+function field(o,k){const v=o[k],name=isNaN(k)?k:'N° '+(+k+1);
+if(Array.isArray(v)){const f=el('fieldset',{},el('legend',{},name));v.forEach((_,i)=>f.append(field(v,i),el('button',{type:'button',textContent:'Supprimer le n° '+(i+1),onclick(){if(v.length>1&&confirm('Supprimer ?')){v.splice(i,1);change();render()}}})));
+f.append(el('button',{type:'button',textContent:'Ajouter',onclick(){const n=structuredClone(v[0]);if(n.id)n.id='p'+Date.now();v.push(n);change();render()}}));return f}
+if(typeof v==='object'){const f=el('fieldset',{},el('legend',{},name));Object.keys(v).filter(x=>x!=='id').forEach(x=>f.append(field(v,x)));return f}
+if(typeof v==='boolean')return el('label',{},name+' ',el('select',{onchange(e){o[k]=e.target.value==='oui';change()}},...['oui','non'].map(x=>el('option',{textContent:x,selected:(x==='oui')===v}))));
+const long=String(v).length>50,i=el(long?'textarea':'input',{value:v,oninput(){o[k]=typeof v==='number'?Math.max(0,+i.value||0):i.value;change()}});if(typeof v==='number')i.type='number';
+const l=el('label',{},name,i);if(k==='image'||k==='logo')l.append(el('img',{src:v,width:120,alt:''}),el('input',{type:'file',accept:'image/jpeg,image/png,image/webp',async onchange(e){const f=e.target.files[0];if(!f)return;try{say('Envoi de l’image…');o[k]=(await api('/api/upload',{method:'POST',body:f,headers:{'content-type':f.type}})).url;change();render();say('Image envoyée. Cliquez sur Enregistrer ; l’aperçu apparaît après la mise à jour du site.')}catch(x){say(x.message)}}}));return l}
+const render=()=>$('#ed').replaceChildren(...Object.keys(C).map(k=>field(C,k)));
+async function orders(){const l=await api('/api/orders');$('#ord').replaceChildren(el('h2',{},'Commandes ('+l.length+')'),...l.map(o=>el('div',{className:'row'},`${o.id} · ${o.date.slice(0,10)} · ${o.nom} · ${o.telephone} · ${o.adresse} · ${o.articles.map(a=>a.q+' x '+a.nom).join(', ')} · ${o.total||'à confirmer'}`,el('select',{async onchange(e){try{await api('/api/orders',{method:'PUT',body:JSON.stringify({id:o.id,statut:e.target.value})});say('Statut mis à jour')}catch(x){say(x.message)}}},...['Nouvelle','Confirmée','Livrée','Annulée'].map(s=>el('option',{textContent:s,selected:s===o.statut}))))))}
+$('#login').onsubmit=async e=>{e.preventDefault();pw=$('#pw').value;try{await orders();({content:C,sha}=await api('/api/admin/content'));render();$('#login').hidden=true;$('#save').hidden=false;say('')}catch(x){say(x.message)}};
+$('#save').onclick=async()=>{try{({sha}=await api('/api/content',{method:'PUT',body:JSON.stringify({content:C,sha})}));dirty=false;say('Enregistré. Envoyé sur GitHub ; le site se met à jour en quelques minutes.')}catch(x){say(x.message)}};
+onbeforeunload=e=>{if(dirty)e.preventDefault()};
+</script></html>

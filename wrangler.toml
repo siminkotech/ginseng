@@ -1,0 +1,12 @@
+name="ginseng"
+main="worker.js"
+compatibility_date="2026-12-01"
+[vars]
+GITHUB_REPO="VOTRE-COMPTE/VOTRE-DEPOT"
+GITHUB_BRANCH="main"
+[assets]
+directory="public"
+binding="ASSETS"
+[[kv_namespaces]]
+binding="DB"
+id="REMPLACER_PAR_ID_KV"
