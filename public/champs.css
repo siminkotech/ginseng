@@ -16,3 +16,4 @@ body #zone details{background:#fff;color:#17251E;border:1px solid #e3ddcd;border
 body #zone details[open]{padding-bottom:16px;box-shadow:0 8px 24px #0a2d1c14}
 body #zone summary{cursor:pointer;font-weight:700;padding:12px 0}
 body :is(#zone,#login,#creer) button{border-radius:12px;min-height:44px;font-weight:600}
+body #msgs :is(p,small){color:#17251E}

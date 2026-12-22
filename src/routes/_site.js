@@ -1,5 +1,5 @@
 // Personnalisation réglée depuis l'administration ; un champ vide garde le site d'origine
-const WA='224610640982',AFFICHE='+224 610 64 09 82';
+const WA='224661667488',AFFICHE='+224 661 66 74 88';
 const x=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 export const numero=(t,s)=>s.whatsapp?t.replaceAll(WA,s.whatsapp):t;
 const net=v=>v.replace(/[\t\n\r ]+/g,' ').trim();

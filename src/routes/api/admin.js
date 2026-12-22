@@ -42,11 +42,11 @@ export async function onRequestGet({request,env}){
  const all=async s=>(await env.DB.prepare(s).all()).results;
  if(new URL(request.url).searchParams.has('sauvegarde')){
   if(role!=='proprio')return json({erreur:'réservé au propriétaire'},403);
-  return json({date:new Date().toISOString(),commandes:await all('SELECT * FROM commandes'),stock:await all('SELECT * FROM stock'),journal:await all('SELECT * FROM journal'),mouvements:await all('SELECT * FROM mouvements'),visites:await all('SELECT * FROM visites'),reglages:await reglages(env),abonnes:await all('SELECT * FROM abonnes'),images:await all('SELECT * FROM images')});
+  return json({date:new Date().toISOString(),commandes:await all('SELECT * FROM commandes'),stock:await all('SELECT * FROM stock'),journal:await all('SELECT * FROM journal'),mouvements:await all('SELECT * FROM mouvements'),visites:await all('SELECT * FROM visites'),reglages:await reglages(env),messages:await all('SELECT * FROM messages'),abonnes:await all('SELECT * FROM abonnes'),images:await all('SELECT * FROM images')});
  }
  if(new URL(request.url).searchParams.has('images'))return json({images:(await all('SELECT id FROM images ORDER BY rowid DESC')).map(i=>'img/'+i.id)});
  const R=await reglages(env);
- return json({reglages:R,produits:fusion(R),articles:avecVariantes(fusion(R)).filter(p=>p.prix>0),visites:Object.fromEntries((await all('SELECT c,SUM(n) n FROM visites GROUP BY c')).map(v=>[v.c,v.n])),mouvements:await all('SELECT * FROM mouvements ORDER BY rowid DESC LIMIT 100'),abonnes:await all('SELECT * FROM abonnes'),statuts:STATUTS,commandes:await all('SELECT * FROM commandes ORDER BY cree DESC LIMIT 5000'),stock:await all('SELECT * FROM stock'),journal:await all('SELECT * FROM journal ORDER BY rowid DESC LIMIT 30')});
+ return json({messages:await all('SELECT * FROM messages ORDER BY rowid DESC LIMIT 200'),reglages:R,produits:fusion(R),articles:avecVariantes(fusion(R)).filter(p=>p.prix>0),visites:Object.fromEntries((await all('SELECT c,SUM(n) n FROM visites GROUP BY c')).map(v=>[v.c,v.n])),mouvements:await all('SELECT * FROM mouvements ORDER BY rowid DESC LIMIT 100'),abonnes:await all('SELECT * FROM abonnes'),statuts:STATUTS,commandes:await all('SELECT * FROM commandes ORDER BY cree DESC LIMIT 5000'),stock:await all('SELECT * FROM stock'),journal:await all('SELECT * FROM journal ORDER BY rowid DESC LIMIT 30')});
 }
 export async function onRequestPost({request,env}){
  const role=await acces(request,env);if(typeof role!=='string')return role;
@@ -86,6 +86,9 @@ export async function onRequestPost({request,env}){
   if(b.action==='desabonner')await sql('DELETE FROM abonnes WHERE email=?',String(b.email)).run();
   else await env.DB.batch([sql('INSERT INTO reglages VALUES(?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v','contenu',JSON.stringify(contenu(b.contenu))),log('contenu modifié')]);
   return json({ok:true});
+ }
+ if(b.action==='message-lu'||b.action==='message-supprimer'){
+  await sql(b.action==='message-lu'?'UPDATE messages SET lu=1 WHERE id=?':'DELETE FROM messages WHERE id=?',String(b.id)).run();return json({ok:true});
  }
  if(b.action==='vente'){
   const P=avecVariantes(fusion(await reglages(env))),lignes=[];

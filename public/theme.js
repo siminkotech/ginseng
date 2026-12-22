@@ -55,7 +55,14 @@ function dessiner(){const C=D.commandes,acc=q('#acc'),neuf=C.filter(c=>c.statut=
  const boost=n('div','','bloc reseaux');boost.append(n('h3','Booster / Sponsoriser'));const u=encodeURIComponent(location.origin+'/boutique');
  for(const[t,h]of[['WhatsApp','https://wa.me/?text='+u],['Facebook','https://www.facebook.com/sharer/sharer.php?u='+u],['Instagram','https://www.instagram.com/'],['TikTok','https://ads.tiktok.com/']]){const l=n('a',t);l.href=h;l.target='_blank';l.rel='noopener';boost.append(l)}
  acc.replaceChildren(ban,cartes,r1,r2);q('#rap').replaceChildren(n('h2','Rapports'),r3,boost);
- const ab=bloc('Messages');ab.append(n('p','Aucune messagerie n’est connectée. Les échanges avec les clients se font sur WhatsApp.'),n('p','Abonnés à la newsletter : '+D.abonnes.length));for(const x of D.abonnes.slice(0,50))ab.append(n('p',x.email||String(x)));q('#msgs').replaceChildren(ab)}
+ const M=D.messages||[],neufs=M.filter(m=>!m.lu).length,ab=bloc('Messages reçus ('+M.length+')');
+ const lm=[...document.querySelectorAll('aside nav a')].find(x=>x.textContent.startsWith('Messages'));if(lm){lm.querySelector('.badge')?.remove();if(neufs)lm.append(n('em',neufs,'badge'))}
+ for(const m of M){const c=n('article'),num=m.tel.length===9?'224'+m.tel:m.tel,wa=n('a','Répondre sur WhatsApp'),ap=n('a','Appeler');wa.href='https://wa.me/'+num;wa.target='_blank';wa.rel='noopener';ap.href='tel:+'+num;
+  const agit=(t,action)=>bouton(t,()=>agir({action,id:m.id}));
+  c.append(n('h3',(m.lu?'':'🟢 ')+m.nom+' · '+m.tel),n('small',new Date(m.cree.replace(' ','T')+'Z').toLocaleString('fr-FR')),n('p',m.texte),wa,' ',ap,' ',...(m.lu?[]:[agit('Marquer comme lu','message-lu')]),agit('Supprimer','message-supprimer'));
+  c.lastChild.onclick=()=>confirm('Supprimer ce message ?')&&agir({action:'message-supprimer',id:m.id});c.querySelectorAll('a').forEach(x=>x.style.marginRight='14px');ab.append(c)}
+ if(!M.length)ab.append(n('p','Aucun message pour le moment.'));
+ ab.append(n('p','Abonnés à la newsletter : '+D.abonnes.length));q('#msgs').replaceChildren(ab)}
 // Ajuste le tableau de bord pour qu'il tienne entièrement dans la fenêtre (ordinateur)
 function ajuster(){const b=document.body,fit=innerWidth>=1000&&!b.classList.contains('rap')&&!b.classList.contains('msg')&&!bord.hidden;
  b.classList.toggle('fit',fit);if(innerWidth<1000){b.style.zoom='';return}
@@ -63,6 +70,6 @@ function ajuster(){const b=document.body,fit=innerWidth>=1000&&!b.classList.cont
 addEventListener('resize',ajuster);nav.addEventListener('click',()=>setTimeout(ajuster));
 let vu='';const origine=window.tableau;window.tableau=async d=>{origine(d);D=d;if(!pret)installer();
  try{cat=(await(await fetch('/catalog.json')).json()).items}catch{}
- const e=JSON.stringify([d.commandes,d.stock,d.abonnes,d.visites,cat]);if(e!==vu){vu=e;dessiner()}ajuster()};
+ const e=JSON.stringify([d.commandes,d.stock,d.abonnes,d.visites,d.messages,cat]);if(e!==vu){vu=e;dessiner()}ajuster()};
 setInterval(()=>{if(pret&&!document.hidden&&!document.querySelector('#t-cmd .enr.modifie')&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName))charger()},20000);
 })();

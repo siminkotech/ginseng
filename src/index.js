@@ -13,6 +13,7 @@ import * as visite from './routes/api/visite.js';
 import * as orders from './routes/api/orders.js';
 import * as demande from './routes/demande.js';
 import {reglages} from './routes/_lib.js';
+import * as message from './routes/api/message.js';
 import * as image from './routes/img/[id].js';
 
 // Empreinte des réglages : les pages ouvertes se rechargent quand elle change
@@ -21,7 +22,7 @@ const version={async onRequestGet({env}){
  return Response.json({v:btoa(String.fromCharCode(...new Uint8Array(h)))},{headers:{'cache-control':'no-store'}});
 }};
 
-const ROUTES={'/api/version':version,'/catalog.json':catalogue,'/produit':fiche,'/robots.txt':robots,'/sitemap.xml':sitemap,'/api/admin':admin,'/api/compte':compte,'/api/assistant':assistant,'/api/code':code,'/api/newsletter':newsletter,'/api/orders':orders,'/api/visite':visite,'/demande':demande};
+const ROUTES={'/api/message':message,'/api/version':version,'/catalog.json':catalogue,'/produit':fiche,'/robots.txt':robots,'/sitemap.xml':sitemap,'/api/admin':admin,'/api/compte':compte,'/api/assistant':assistant,'/api/code':code,'/api/newsletter':newsletter,'/api/orders':orders,'/api/visite':visite,'/demande':demande};
 
 export default{
  fetch(request,env){

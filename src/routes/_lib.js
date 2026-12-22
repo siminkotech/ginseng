@@ -3,12 +3,13 @@ export const json=(o,status=200)=>Response.json(o,{status,headers:{'cache-contro
 let pret=false;
 export async function base(env){
  if(pret)return;
- await env.DB.batch(['commandes(ref TEXT PRIMARY KEY,cree TEXT DEFAULT CURRENT_TIMESTAMP,nom TEXT,tel TEXT,ville TEXT,lignes TEXT,total INTEGER,statut TEXT DEFAULT \'nouvelle\',note TEXT DEFAULT \'\')','stock(id TEXT PRIMARY KEY,qte INTEGER NOT NULL CHECK(qte>=0),seuil INTEGER DEFAULT 5)','journal(t TEXT DEFAULT CURRENT_TIMESTAMP,action TEXT)','hits(k TEXT,t INTEGER)','sessions(h TEXT PRIMARY KEY,expire INTEGER)','reglages(k TEXT PRIMARY KEY,v TEXT)','images(id TEXT PRIMARY KEY,type TEXT,data TEXT)','mouvements(t TEXT DEFAULT CURRENT_TIMESTAMP,id TEXT,delta INTEGER,motif TEXT)','visites(c TEXT,jour TEXT,n INTEGER,PRIMARY KEY(c,jour))','abonnes(email TEXT PRIMARY KEY,cree TEXT DEFAULT CURRENT_TIMESTAMP)'].map(t=>env.DB.prepare('CREATE TABLE IF NOT EXISTS '+t)));
+ await env.DB.batch(['commandes(ref TEXT PRIMARY KEY,cree TEXT DEFAULT CURRENT_TIMESTAMP,nom TEXT,tel TEXT,ville TEXT,lignes TEXT,total INTEGER,statut TEXT DEFAULT \'nouvelle\',note TEXT DEFAULT \'\')','stock(id TEXT PRIMARY KEY,qte INTEGER NOT NULL CHECK(qte>=0),seuil INTEGER DEFAULT 5)','journal(t TEXT DEFAULT CURRENT_TIMESTAMP,action TEXT)','hits(k TEXT,t INTEGER)','sessions(h TEXT PRIMARY KEY,expire INTEGER)','reglages(k TEXT PRIMARY KEY,v TEXT)','images(id TEXT PRIMARY KEY,type TEXT,data TEXT)','mouvements(t TEXT DEFAULT CURRENT_TIMESTAMP,id TEXT,delta INTEGER,motif TEXT)','visites(c TEXT,jour TEXT,n INTEGER,PRIMARY KEY(c,jour))','abonnes(email TEXT PRIMARY KEY,cree TEXT DEFAULT CURRENT_TIMESTAMP)','messages(id TEXT PRIMARY KEY,cree TEXT DEFAULT CURRENT_TIMESTAMP,nom TEXT,tel TEXT,texte TEXT,lu INTEGER DEFAULT 0)'].map(t=>env.DB.prepare('CREATE TABLE IF NOT EXISTS '+t)));
  // Colonnes ajoutées après la première mise en ligne
  for(const c of ['note','adresse','campagne'])try{await env.DB.prepare(`ALTER TABLE commandes ADD COLUMN ${c} TEXT DEFAULT ''`).run()}catch(e){if(!/duplicate column/i.test(e.message))throw e}
  pret=true;
 }
-const lire=async(env,k,d)=>{const r=await env.DB.prepare('SELECT v FROM reglages WHERE k=?').bind(k).first();return r?JSON.parse(r.v):d};
+const lire=async(env,k,d)=>{const r=await env.DB.prepare('SELECT v FROM reglages WHERE k=?').bind(k).first();// L'ancien numéro encore enregistré dans la base est remplacé par le nouveau
+ return r?JSON.parse(r.v.replace(/610([ .-]?)64([ .-]?)09([ .-]?)82/g,'661$166$274$388')):d};
 export const VIDE={produits:[],articles:[],faq:[],codes:[],livraisons:[],galeries:{},options:{},categories:[],site:{},temoignages:[],campagnes:[]};
 const echap=s=>String(s??'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 export const vignettes=p=>p.photos.length>1?`<div class="vignettes" style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:8px">${p.photos.map((s,i)=>`<button type="button" aria-pressed="${!i}" aria-label="Photo ${i+1}" style="padding:2px;cursor:pointer"><img src="${echap(s)}" alt="" style="width:56px;height:56px;object-fit:contain;display:block"></button>`).join('')}</div><script src="galerie.js" defer></script>`:'';

@@ -38,7 +38,7 @@ async function commander(msg){
    'Livraison : '+(frais?gnf(frais):'à confirmer'),'Total : '+(L.length?gnf(total+frais)+' + ':'')+'prix à confirmer','Images : '+location.origin+'/demande?ref='+ref+'&p='+D.map(d=>d.id+'.'+d.q).join(','),'',
    'Nom : '+nom,'Téléphone : '+tel,'Destination : '+ville,adresse&&'Adresse : '+adresse,note&&'Note : '+note,'Réf. : '+ref].filter(x=>x||x==='').join('\n');
   const envoi=fetch('/api/orders',{method:'POST',keepalive:true,body:JSON.stringify({ref,nom,tel,ville,adresse,note,lignes:[...L.map(l=>({nom:l.n,q:l.q})),...D.map(d=>({id:d.id,q:d.q,demande:true}))]})});
-  const numero=$('.fab')?.href.match(/wa\.me\/(\d+)/)?.[1]||'224610640982',url='https://wa.me/'+numero+'?text='+encodeURIComponent(texte);
+  const numero=$('.fab')?.href.match(/wa\.me\/(\d+)/)?.[1]||'224661667488',url='https://wa.me/'+numero+'?text='+encodeURIComponent(texte);
   const ouvrirWa=()=>{if(fen){fen.opener=null;fen.location=url}else location.href=url};
   const r=await envoi.catch(()=>null);
   if(!r?.ok){ouvrirWa();msg.textContent='Envoyez bien le message WhatsApp : la commande n’a pas pu être enregistrée sur le site.';return}
