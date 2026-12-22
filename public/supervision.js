@@ -36,7 +36,8 @@ const centre=n('div');centre.id='centre';const tuiles=n('div');tuiles.id='tuiles
 const ouvrir=o=>{nav.querySelector(`[data-o="${o==='boost'?'bord':o}"]`).click();if(o==='boost')q('#boost').scrollIntoView({behavior:'smooth'})};
 for(const [o,t,d] of T){const b=n('button');b.type='button';const v=n('b','›');v.id='n-'+o;const eq=n('span','','onde');for(let i=0;i<16;i++){const x=n('i');x.style.animationDelay=(i*137%900)/-600+'s';eq.append(x)}b.append(n('strong',t),v,eq,n('small',d));b.onclick=()=>ouvrir(o);tuiles.append(b)}
 const installer=()=>{tete.append(q('h1'),burger,nav);zone.prepend(tete);centre.append(n('h2','Centre de supervision'),q('#barre'),tuiles);
- const bord=q('#t-bord'),vente=q('#vente');bord.querySelector('h2').after(centre,q('#boost'));bord.append(vente.previousElementSibling,vente)};
+ const bord=q('#t-bord'),vente=q('#vente');const ecran=n('div'),gauche=n('div'),periode=n('div');ecran.id='ecran';gauche.id='gauche';periode.id='periode';
+ periode.append(...bord.querySelectorAll(':scope>label'));gauche.append(bord.querySelector('h2'),periode,q('#kpi'));ecran.append(gauche,centre);bord.prepend(ecran,q('#boost'));bord.append(vente.previousElementSibling,vente)};
 const stats=n('div');stats.id='stats';q('#kpi').after(stats);
 const bloc=(titre,lignes,couleur)=>{const a=n('article');a.append(n('h3',titre));const max=Math.max(1,...lignes.map(l=>l[1]));
  for(const [nom,v] of lignes){const l=n('div','','ligne'),i=n('i');i.style.width=v/max*100+'%';if(couleur)i.style.setProperty('--c',couleur);l.append(n('span',nom),i,n('b',v.toLocaleString('fr-FR')));a.append(l)}
@@ -55,4 +56,14 @@ const dessiner=d=>{const C=d.commandes,total=C.length;
  for(const [k,v] of Object.entries(N))q('#n-'+k).textContent=v};
 const origine=window.tableau;let ouvert=false;
 window.tableau=d=>{origine(d);if(!ouvert){ouvert=true;installer()}dessiner(d)};
+})();
+
+// Ajustement automatique à l'écran et actualisation des chiffres
+(()=>{
+const q=s=>document.querySelector(s);
+const ajuster=()=>{const e=q('#ecran');if(!e)return;e.style.zoom=1;if(innerWidth<1000||!e.offsetHeight)return;
+ e.style.zoom=Math.min(1,Math.max(.7,(innerHeight-(q('#tete')?.offsetHeight||0)-24)/e.offsetHeight))};
+addEventListener('resize',ajuster);
+const origine=window.tableau;window.tableau=d=>{origine(d);setTimeout(ajuster,50)};
+setInterval(()=>{const b=q('#t-bord');if(!document.hidden&&b&&!q('#zone').hidden&&!b.hidden&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName))charger()},60000);
 })();
