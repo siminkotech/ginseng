@@ -105,6 +105,15 @@ export async function onRequestPost({request,env}){
   if(!Number.isInteger(b.seuil)||b.seuil<0)return json({erreur:'valeur'},400);
   await sql('UPDATE stock SET seuil=? WHERE id=?',b.seuil,String(b.id)).run();return json({ok:true});
  }
+ // Prix convenu avec le client après une demande de prix
+ if(b.action==='prix'){
+  const c=await sql('SELECT lignes,statut FROM commandes WHERE ref=?',b.ref||'').first(),L=c&&JSON.parse(c.lignes);
+  if(!L?.some(l=>l.demande))return json({erreur:'introuvable'},404);
+  if(!Array.isArray(b.prix)||b.prix.length!==L.length||!b.prix.every(p=>Number.isInteger(p)&&p>=0&&p<1e9))return json({erreur:'valeur'},400);
+  L.forEach((l,i)=>{if(l.demande)l.prix=b.prix[i]});
+  await env.DB.batch([sql('UPDATE commandes SET lignes=?,total=? WHERE ref=?',JSON.stringify(L),Math.max(0,L.reduce((s,l)=>s+l.q*l.prix,0)+(L[0].frais||0)-(L[0].remise||0)),b.ref),log(b.ref+' : prix saisi')]);
+  return json({ok:true});
+ }
  if(b.action==='statut'&&STATUTS.includes(b.statut)){
   const c=await sql('SELECT * FROM commandes WHERE ref=?',b.ref||'').first();
   if(!c)return json({erreur:'introuvable'},404);

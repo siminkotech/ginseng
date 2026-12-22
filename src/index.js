@@ -11,9 +11,17 @@ import * as code from './routes/api/code.js';
 import * as newsletter from './routes/api/newsletter.js';
 import * as visite from './routes/api/visite.js';
 import * as orders from './routes/api/orders.js';
+import * as demande from './routes/demande.js';
+import {reglages} from './routes/_lib.js';
 import * as image from './routes/img/[id].js';
 
-const ROUTES={'/catalog.json':catalogue,'/produit':fiche,'/robots.txt':robots,'/sitemap.xml':sitemap,'/api/admin':admin,'/api/compte':compte,'/api/assistant':assistant,'/api/code':code,'/api/newsletter':newsletter,'/api/orders':orders,'/api/visite':visite};
+// Empreinte des réglages : les pages ouvertes se rechargent quand elle change
+const version={async onRequestGet({env}){
+ const h=await crypto.subtle.digest('SHA-1',new TextEncoder().encode(JSON.stringify(await reglages(env))));
+ return Response.json({v:btoa(String.fromCharCode(...new Uint8Array(h)))},{headers:{'cache-control':'no-store'}});
+}};
+
+const ROUTES={'/api/version':version,'/catalog.json':catalogue,'/produit':fiche,'/robots.txt':robots,'/sitemap.xml':sitemap,'/api/admin':admin,'/api/compte':compte,'/api/assistant':assistant,'/api/code':code,'/api/newsletter':newsletter,'/api/orders':orders,'/api/visite':visite,'/demande':demande};
 
 export default{
  fetch(request,env){

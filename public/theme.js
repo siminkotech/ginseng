@@ -27,7 +27,7 @@ function installer(){pret=true;document.body.classList.add('g');
  profil.addEventListener('click',e=>{if(e.target.closest('button'))profil.open=false});
  haut.append(bouton('☰',()=>menu(!document.body.classList.contains('menu')),'burger'),ch,cloche,profil);
  zone.prepend(cote,haut,bouton('',()=>menu(false),'voile'));
- const acc=n('div'),r=n('div'),m=n('div');acc.id='acc';r.id='rap';m.id='msg';bord.prepend(acc,r,m);
+ const acc=n('div'),r=n('div'),m=n('div');acc.id='acc';r.id='rap';m.id='msgs';bord.prepend(acc,r,m);
 }
 const serie=(nb,pas,f)=>[...Array(nb)].map((_,i)=>{const fin=Date.now()-(nb-1-i)*pas*864e5,deb=fin-pas*864e5;return{j:new Date(fin),v:f(D.commandes.filter(c=>{const t=Date.parse(c.cree);return t>deb&&t<=fin}))}});
 const ca=l=>l.filter(c=>OK.includes(c.statut)).reduce((s,c)=>s+c.total,0);
@@ -55,7 +55,7 @@ function dessiner(){const C=D.commandes,acc=q('#acc'),neuf=C.filter(c=>c.statut=
  const boost=n('div','','bloc reseaux');boost.append(n('h3','Booster / Sponsoriser'));const u=encodeURIComponent(location.origin+'/boutique');
  for(const[t,h]of[['WhatsApp','https://wa.me/?text='+u],['Facebook','https://www.facebook.com/sharer/sharer.php?u='+u],['Instagram','https://www.instagram.com/'],['TikTok','https://ads.tiktok.com/']]){const l=n('a',t);l.href=h;l.target='_blank';l.rel='noopener';boost.append(l)}
  acc.replaceChildren(ban,cartes,r1,r2);q('#rap').replaceChildren(n('h2','Rapports'),r3,boost);
- const ab=bloc('Messages');ab.append(n('p','Aucune messagerie n’est connectée. Les échanges avec les clients se font sur WhatsApp.'),n('p','Abonnés à la newsletter : '+D.abonnes.length));for(const x of D.abonnes.slice(0,50))ab.append(n('p',x.email||String(x)));q('#msg').replaceChildren(ab)}
+ const ab=bloc('Messages');ab.append(n('p','Aucune messagerie n’est connectée. Les échanges avec les clients se font sur WhatsApp.'),n('p','Abonnés à la newsletter : '+D.abonnes.length));for(const x of D.abonnes.slice(0,50))ab.append(n('p',x.email||String(x)));q('#msgs').replaceChildren(ab)}
 // Ajuste le tableau de bord pour qu'il tienne entièrement dans la fenêtre (ordinateur)
 function ajuster(){const b=document.body,fit=innerWidth>=1000&&!b.classList.contains('rap')&&!b.classList.contains('msg')&&!bord.hidden;
  b.classList.toggle('fit',fit);if(innerWidth<1000){b.style.zoom='';return}
@@ -64,5 +64,5 @@ addEventListener('resize',ajuster);nav.addEventListener('click',()=>setTimeout(a
 let vu='';const origine=window.tableau;window.tableau=async d=>{origine(d);D=d;if(!pret)installer();
  try{cat=(await(await fetch('/catalog.json')).json()).items}catch{}
  const e=JSON.stringify([d.commandes,d.stock,d.abonnes,d.visites,cat]);if(e!==vu){vu=e;dessiner()}ajuster()};
-setInterval(()=>{if(pret&&!document.hidden&&!bord.hidden&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName))charger()},60000);
+setInterval(()=>{if(pret&&!document.hidden&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName))charger()},20000);
 })();

@@ -1,7 +1,11 @@
 const $=s=>document.querySelector(s),el=(t,x='')=>Object.assign(document.createElement(t),{textContent:x});
 let jeton='';
-const api=async body=>{const r=await fetch('/api/admin',{method:body?'POST':'GET',headers:{authorization:'Bearer '+jeton},body:body&&JSON.stringify(body)});const d=await r.json();if(!r.ok)throw Error(d.erreur);return d};
-const agir=async b=>{try{await api(b);await charger()}catch(e){$('#msg').textContent=e.message}};
+const canal=window.BroadcastChannel&&new BroadcastChannel('ginseng');
+// Message toujours visible : vert si enregistré, rouge en cas d'erreur
+{const m=$('#msg');let t;m.style.cssText='position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:9999;margin:0;padding:14px 22px;border-radius:12px;color:#fff;font-weight:700;max-width:90vw;box-shadow:0 6px 24px #0005;display:none';
+new MutationObserver(()=>{clearTimeout(t);const v=m.textContent,ok=/enregistr|envoy/i.test(v)&&!/impossible|pas pu/i.test(v);m.style.display=v?'block':'none';m.style.background=ok?'#15803d':/…$/.test(v)?'#475569':'#b91c1c';if(v&&ok)t=setTimeout(()=>m.textContent='',5000)}).observe(m,{childList:true})}
+const api=async body=>{const r=await fetch('/api/admin',{method:body?'POST':'GET',headers:{authorization:'Bearer '+jeton},body:body&&JSON.stringify(body)});const d=await r.json();if(!r.ok)throw Error(d.erreur);if(body)canal?.postMessage(1);return d};
+const agir=async b=>{try{await api(b);await charger();$('#msg').textContent='✓ Enregistré'}catch(e){$('#msg').textContent=e.message}};
 const lien=(t,href)=>Object.assign(el('a',t),{href,target:'_blank',rel:'noopener'});
 const contacts=c=>{const n=c.tel.length===9?'224'+c.tel:c.tel;return[lien('WhatsApp',`https://wa.me/${n}?text=${encodeURIComponent('Bonjour '+c.nom+', au sujet de votre commande GINSENG '+c.ref+'.')}`),lien('Appeler','tel:+'+n)]};
 const filtrer=()=>{const q=$('#q').value.trim().toLowerCase(),s=$('#filtre').value;for(const a of $('#cmd').children)a.hidden=!(a.dataset.q.includes(q)&&(!s||a.dataset.s===s))};
@@ -10,10 +14,10 @@ for(const b of document.querySelectorAll('nav button'))b.onclick=()=>{for(const 
 async function charger(){
  try{const d=await api();$('#msg').textContent='';$('#zone').hidden=false;$('#login').hidden=true;
   if($('#filtre').length<2)d.statuts.forEach(x=>$('#filtre').add(new Option(x)));
-  $('#resume').textContent=d.commandes.filter(c=>c.statut==='nouvelle').length+' nouvelle(s) sur '+d.commandes.length+' commande(s)';
+  $('#resume').textContent=d.commandes.filter(c=>c.statut==='nouvelle').length+' nouvelle(s) sur '+d.commandes.length+' commande(s)'+bilanDemandes(d.commandes);
   $('#stock').replaceChildren(...d.articles.map(p=>{const s=d.stock.find(x=>x.id===p.id),l=el('label',p.nom+(s&&s.qte<=s.seuil?' (stock faible) ':' ')),i=el('input');Object.assign(i,{type:'number',min:0,value:s?s.qte:''});i.onchange=()=>i.value!==''&&agir({action:'stock',id:p.id,qte:+i.value});l.append(i);return l}));
   $('#cmd').replaceChildren(...d.commandes.map(c=>{const a=el('article'),s=el('select');s.ariaLabel='Statut '+c.ref;d.statuts.forEach(x=>s.add(new Option(x,x,false,x===c.statut)));s.onchange=()=>agir({action:'statut',ref:c.ref,statut:s.value});
-   a.append(el('h3',c.ref+' : '+c.total.toLocaleString('fr-FR')+' GNF'),el('p',[c.cree,c.nom,c.tel,c.ville].join(' | ')),el('p',JSON.parse(c.lignes).map(l=>l.nom+' x'+l.q).join(', ')),...[['Adresse',c.adresse],['Note',c.note]].filter(x=>x[1]).map(([k,v])=>el('p',k+' : '+v)),s,...contacts(c),boutonFacture(c,d.reglages.vendeur));a.dataset.s=c.statut;a.dataset.q=[c.ref,c.nom,c.tel].join(' ').toLowerCase();return a}));filtrer();tableau(d);
+   a.append(el('h3',c.ref+' : '+c.total.toLocaleString('fr-FR')+' GNF'),el('p',[c.cree,c.nom,c.tel,c.ville].join(' | ')),el('p',JSON.parse(c.lignes).map(l=>l.nom+' x'+l.q).join(', ')),...[['Adresse',c.adresse],['Note',c.note]].filter(x=>x[1]).map(([k,v])=>el('p',k+' : '+v)),s,...contacts(c),boutonFacture(c,d.reglages.vendeur));outilsDemande(a,c);a.dataset.s=c.statut;a.dataset.q=[c.ref,c.nom,c.tel].join(' ').toLowerCase();return a}));filtrer();tableau(d);
   $('#journal').replaceChildren(...d.journal.map(j=>el('li',j.t+' '+j.action)));
  }catch(e){$('#msg').textContent=e.message}
 }
@@ -53,7 +57,7 @@ async function reglagesUI(){
 }
 
 // Nouveaux produits, articles, FAQ, codes promo, abonnés
-const reduire=async f=>{const i=await createImageBitmap(f),k=Math.min(1,1000/Math.max(i.width,i.height)),c=el('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);const [t,data]=c.toDataURL('image/webp',.8).split(',');return(await api({action:'image',type:t.slice(5).split(';')[0],data})).photo};
+const reduire=async f=>{const i=await createImageBitmap(f),k=Math.min(1,1000/Math.max(i.width,i.height)),c=el('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);let u=c.toDataURL('image/webp',.8);if(!u.startsWith('data:image/webp')&&u.length>690000)u=c.toDataURL('image/jpeg',.8);const [t,data]=u.split(',');return(await api({action:'image',type:t.slice(5).split(';')[0],data})).photo};
 const LISTES={produits:['Nouveaux produits',[['nom','Nom'],['categorie','Catégorie'],['prix','Prix GNF','number'],['description','Description','area'],['composition','Composition','area'],['photo','Photo','file']]],articles:['Articles',[['titre','Titre'],['texte','Texte','area'],['photo','Photo','file']]],faq:['FAQ',[['q','Question'],['r','Réponse','area']]],livraisons:['Zones de livraison',[['zone','Ville ou zone'],['frais','Frais GNF','number'],['delai','Délai indicatif'],['gratuit','Gratuit à partir de (GNF, facultatif)','number']]],codes:['Codes promo',[['code','Code'],['pct','Remise %','number'],['fin','Fin','date']]]};
 async function contenuUI(){
  const d=await api(),C=d.reglages.contenu,box=el('div'),ajouts=el('div');box.id='contenu';
@@ -78,4 +82,17 @@ async function contenuUI(){
  box.append(el('h2','Abonnés newsletter ('+d.abonnes.length+')'));
  for(const a of d.abonnes){const p=el('p',a.email+' '),b=el('button','Retirer');b.onclick=async()=>{await api({action:'desabonner',email:a.email});contenuUI()};p.append(b);box.append(p)}
  $('#t-contenu').replaceChildren(box);$('#ajouts').replaceChildren(ajouts);await imagesUI();await gestionUI();await apparenceUI();await temoignagesUI();await campagnesUI();
+}
+
+// Demandes de prix : abouties (confirmée et au-delà), non abouties (annulée), ou en cours
+function lignesDemande(c){const L=JSON.parse(c.lignes);return L.some(l=>l.demande)?L:null}
+function bilanDemandes(C){const D=C.filter(lignesDemande),ok=D.filter(c=>['confirmée','en préparation','expédiée','livrée'].includes(c.statut)).length,non=D.filter(c=>c.statut==='annulée').length;
+ return ' · Demandes de prix : '+ok+' aboutie(s), '+non+' non aboutie(s), '+(D.length-ok-non)+' en cours'}
+function outilsDemande(a,c){
+ const L=lignesDemande(c);if(!L)return;
+ a.querySelector('h3').textContent=c.ref+' : demande de prix'+(c.total?' ('+c.total.toLocaleString('fr-FR')+' GNF)':'');
+ const lien=el('a','Voir l’image');lien.href='/demande?ref='+c.ref+'&p='+L.map(l=>l.id+'.'+l.q).join(',');lien.target='_blank';
+ const champs=L.map(l=>{if(!l.demande)return[null,{value:l.prix}];const t=el('label','Prix unitaire GNF, '+l.nom+' '),i=el('input');i.type='number';i.min=0;i.value=l.prix||'';t.append(i);return[t,i]});
+ const b=el('button','Enregistrer le prix');b.type='button';b.onclick=()=>agir({action:'prix',ref:c.ref,prix:champs.map(([,i])=>Math.round(+i.value)||0)});
+ a.append(lien,...champs.map(x=>x[0]).filter(Boolean),b);
 }

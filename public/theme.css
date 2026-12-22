@@ -70,8 +70,8 @@ aside nav a.on,aside nav button[aria-pressed=true]{background:#F2C329;color:#003
 .cmdl{grid-template-columns:40px 1.3fr 1fr auto 100px}.cmdl img{width:40px;height:40px;object-fit:cover;border-radius:8px}.cmdl em{text-align:center;background:#ffe6bd}[data-s=confirmée],[data-s=livrée]{background:#DDF2D8!important}
 .prod{border:1px solid #eee8d6;border-radius:12px;padding:8px}.prod img{aspect-ratio:3/2}.prod button{display:flex;justify-content:center;gap:8px;background:#003B16}.prod svg,.promo svg{width:18px;height:18px}
 .promo{background:linear-gradient(90deg,#003B16 52%,#003B1600 85%),url(assets/galerie/admin-promo.webp) right center/auto 100% no-repeat,#003B16}.promo h2{font-size:34px}.promo p{margin:0}.promo span,.ban span{background:#F2C329}.promo a{display:flex;gap:10px;background:#F2C329}
-#rap,#msg,body.rap #acc,body.msg #acc{display:none}body.rap #rap,body.msg #msg{display:block}
-body:not(.rap) #t-bord>:not(#acc,#msg,#rap){display:none}
+#rap,#msgs,body.rap #acc,body.msg #acc{display:none}body.rap #rap,body.msg #msgs{display:block}
+body:not(.rap) #t-bord>:not(#acc,#msgs,#rap){display:none}
 #t-bord{background:none;border:0;box-shadow:none;padding:0}
 }
 @media screen and (max-width:1300px){.duo{grid-template-columns:minmax(0,1fr)}}
