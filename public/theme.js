@@ -21,6 +21,10 @@ function installer(){pret=true;document.body.classList.add('g');
  ch.oninput=()=>{const v=ch.value.toLowerCase();for(const e of zone.querySelectorAll(':scope>section:not([hidden]) :is(article,fieldset,#stock label,.prod)'))e.classList.toggle('hors',!e.textContent.toLowerCase().includes(v))};
  const cloche=bouton('',()=>aller('cmd'),'cloche');cloche.append(icone('bell'),n('b'));
  const profil=n('details','','qui'),som=n('summary');som.append(n('i','M'),n('b','Mamadou'),n('small','Administrateur'));profil.append(som,bouton('Mon compte',()=>aller('outils')),bouton('Déconnexion',()=>location.reload()));
+ // Referme le menu du compte : clic ailleurs, touche Échap ou choix d'une option
+ document.addEventListener('pointerdown',e=>{if(!profil.contains(e.target))profil.open=false});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')profil.open=false});
+ profil.addEventListener('click',e=>{if(e.target.closest('button'))profil.open=false});
  haut.append(bouton('☰',()=>menu(!document.body.classList.contains('menu')),'burger'),ch,cloche,profil);
  zone.prepend(cote,haut,bouton('',()=>menu(false),'voile'));
  const acc=n('div'),r=n('div'),m=n('div');acc.id='acc';r.id='rap';m.id='msg';bord.prepend(acc,r,m);
