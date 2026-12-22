@@ -21,7 +21,7 @@ const compteApi=async body=>{const r=await fetch('/api/compte',{method:'POST',he
 const dire=t=>$('#msg').textContent=t;
 $('#login').onsubmit=async e=>{e.preventDefault();const v=$('#jeton').value;
  try{jeton=(await compteApi({action:'connexion',mdp:v})).jeton}catch(err){if(err.message.startsWith('trop'))return dire(err.message);jeton=v}
- $('#jeton').value='';await charger();if($('#zone').hidden)return;$('#creer').hidden=true;reglagesUI().catch(()=>{});contenuUI().catch(()=>{})};
+ $('#jeton').value='';await charger();if($('#zone').hidden)return;$('#creer').hidden=true;reglagesUI().catch(()=>{});contenuUI().catch(()=>{});parametresUI().catch(e=>$('#msg').textContent=e.message)};
 $('#creer form').onsubmit=async e=>{e.preventDefault();if($('#n1').value!==$('#n2').value)return dire('Les deux mots de passe sont différents.');
  try{await compteApi({action:'creer',cle:$('#cle').value,mdp:$('#n1').value});e.target.reset();$('#creer').open=false;dire('Compte enregistré. Connectez-vous avec votre mot de passe.')}catch(err){dire(err.message)}};
 $('#changer').onsubmit=async e=>{e.preventDefault();

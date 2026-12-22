@@ -17,7 +17,7 @@ async function apparenceUI(){
     if(a==='logo'||a==='banniere')n[a]=i.o.checked?'':i.i.files[0]?await reduire(i.i.files[0]):S[a]||'';
     else if(a==='principale'||a==='accent')n[a]=i.o.checked?'':i.i.value;
     else if(c)(n[a][b]||={})[c]=i.value;else if(b)n[a][b]=i.value;else n[a]=i.value}
-   const C=(await api()).reglages.contenu;C.site=n;await api({action:'contenu',contenu:C});await contenuUI();$('#msg').textContent='Apparence enregistrée.'}
+   const C=(await api()).reglages.contenu;C.site={...C.site,...n};await api({action:'contenu',contenu:C});await contenuUI();$('#msg').textContent='Apparence enregistrée.'}
   catch(err){$('#msg').textContent=err.message;ok.disabled=false}};
  z.append(el('h2','Apparence et informations'),f);$('#t-contenu').append(z);
 }

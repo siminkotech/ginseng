@@ -4,6 +4,8 @@ const f=n=>n.toLocaleString('fr-FR');
 export async function onRequest({request,next,env}){
  const res=await next();
  const u=new URL(request.url),type=res.headers.get('content-type')||'';
+ // Page d'origine, lue par l'éditeur de l'administration
+ if(u.searchParams.has('original'))return res;
  // L'assistant écrit aussi le numéro WhatsApp
  if(u.pathname==='/assistant.js'||u.pathname==='/api/assistant'){let s={};try{s=(await reglages(env)).contenu.site||{}}catch{}
   if(!s.whatsapp)return res;const h=new Headers(res.headers);h.delete('etag');h.delete('content-length');return new Response(numero(await res.text(),s),{status:res.status,headers:h})}

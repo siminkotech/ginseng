@@ -2,8 +2,23 @@
 const WA='224610640982',AFFICHE='+224 610 64 09 82';
 const x=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 export const numero=(t,s)=>s.whatsapp?t.replaceAll(WA,s.whatsapp):t;
+const net=v=>v.replace(/[\t\n\r ]+/g,' ').trim();
+const de=(o,k)=>o&&Object.hasOwn(o,k)?o[k]:undefined;
+// Remplacements saisis dans Paramètres : ceux de la page, puis les communs
+function modifier(html,edits={},nom){
+ const A=edits[nom]||{},B=edits.commun||{},voir=(type,k)=>de(A[type],k)??de(B[type],k);
+ return html.split(/(<!--[\s\S]*?-->|<script\b[\s\S]*?<\/script>|<style\b[\s\S]*?<\/style>|<(?:[^<>"']|"[^"]*"|'[^']*')*>)/i).map((m,n)=>{
+  if(n%2===0){const v=voir('t',net(m));return v===undefined?m:m.match(/^\s*/)[0]+x(v)+m.match(/\s*$/)[0]}
+  if(/^<(script|style|!)/i.test(m))return m;
+  return m.replace(/(\s)(alt|placeholder|src|href)="([^"]*)"/g,(tout,e,a,val)=>{
+   const type=a==='src'?'i':a==='href'?'l':'t';
+   if((type==='i'&&!/^<img\b/i.test(m))||(type==='l'&&!/^<a\b/i.test(m)))return tout;
+   const v=voir(type,type==='t'?net(val):val);return v===undefined?tout:e+a+'="'+x(v)+'"'});
+ }).join('');
+}
 export function personnaliser(html,s,chemin){
  const p=chemin.replace(/\.html$/,'').replace(/^\/index$/,'/'),nom=p.slice(1)||'accueil';
+ html=modifier(html,s.edits,nom);
  const entre=(re,v)=>{if(v)html=html.replace(re,(m,a,b)=>a+v+b)};
  if(p==='/'){const t=s.textes||{};
   entre(/(<section class="h2r"><div><h1>)[\s\S]*?(<\/h1>)/,x(t.titre));
@@ -32,6 +47,8 @@ export function personnaliser(html,s,chemin){
  if(s.adresse)html=html.replaceAll('Conakry, Guinée',()=>x(s.adresse));
  const pied=[s.email&&`<a href="mailto:${x(s.email)}">${x(s.email)}</a>`,x(s.pied)].filter(Boolean);
  if(pied.length)html=html.replace('</div></footer>',()=>pied.map(v=>'<p>'+v+'</p>').join('')+'</div></footer>');
+ const reseaux=['facebook','instagram','tiktok'].filter(k=>s[k]).map(k=>`<a href="${x(s[k])}" target="_blank" rel="noopener noreferrer">${k[0].toUpperCase()+k.slice(1)}</a>`);
+ if(reseaux.length)html=html.replace('</div></footer>',()=>'<p>'+reseaux.join(' · ')+'</p></div></footer>');
  const c=[s.principale&&`--forest:${s.principale};--deep:${s.principale}`,s.accent&&`--gold:${s.accent}`].filter(Boolean).join(';');
  if(c)html=html.replace('</head>',()=>`<style>:root:root{${c}}</style></head>`);
  return html;
