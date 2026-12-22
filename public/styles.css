@@ -28,3 +28,11 @@ header .logo img{width:150px;height:auto}footer .logo img{width:180px;height:aut
 .rassure{list-style:none;display:flex;flex-wrap:wrap;justify-content:space-around;gap:12px;background:#fff;margin:-20px 4vw 0;padding:18px;border-radius:18px;position:relative;box-shadow:0 6px 24px #003d2018;font-weight:600;color:#07552C}
 .ingr{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px}.ingr figure{margin:0;background:#fff;border-radius:18px;overflow:hidden;text-align:center}.ingr img{width:100%;aspect-ratio:4/3;object-fit:cover}.ingr figcaption{padding:10px;font-weight:600}
 .duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}.duo>div{padding:40px max(20px,5vw);background:#F5EEDC}.duo>div+div{background:#003D20;color:#fff}.duo>div+div h2{color:#F5BD20}.duo ul{list-style:none;padding:0}
+
+/* Pied de page */
+footer{padding:48px 0 120px}
+footer .wrap{box-sizing:border-box;max-width:1180px;margin:0 auto;padding:0 20px}
+footer .pied{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:32px}
+footer h3{color:#F5BD20;font-size:1.1rem;margin:0 0 12px}
+footer .copy{border-top:1px solid #ffffff2e;margin:32px 0;padding-top:16px}
+footer input:not([type=checkbox]){max-width:420px}
