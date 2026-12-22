@@ -60,7 +60,7 @@ async function contenuUI(){
  const envoyer=async()=>{try{await api({action:'contenu',contenu:C});await contenuUI();await charger();$('#msg').textContent='Enregistré.'}catch(e){$('#msg').textContent=e.message}};
  for(const [k,[titre,champs]] of Object.entries(LISTES)){
   const f=el('form'),I={},ok=el('button','Ajouter'),annuler=el('button','Annuler');let ancien=null;annuler.type='button';annuler.hidden=true;
-  annuler.onclick=()=>{ancien=null;f.reset();ok.textContent='Ajouter';annuler.hidden=true};f.id='f-'+k;const cible=k==='produits'?ajouts:box;cible.append(el('h2',titre));
+  annuler.onclick=()=>{ancien=null;f.reset();ok.textContent='Ajouter';annuler.hidden=true};f.id='f-'+k;const cible=k==='produits'?ajouts:el('div');if(k!=='produits'){cible.id='l-'+k;box.append(cible)}cible.append(el('h2',titre));
   for(const x of C[k]){const p=el('p',(x.nom||x.titre||x.q||x.code||x.zone)+' '),b=el('button','Supprimer');b.type='button';b.onclick=()=>{if(confirm('Supprimer ?')){C[k].splice(C[k].indexOf(x),1);envoyer()}};const m=el('button','Modifier'),nom=x.nom||x.titre||x.q||x.code||x.zone;m.type='button';m.ariaLabel='Modifier '+nom;b.ariaLabel='Supprimer '+nom;
    m.onclick=()=>{ancien=x;for(const [n,,type] of champs)if(type!=='file')I[n].value=x[n]??'';else I[n].value='';ok.textContent='Enregistrer les changements';annuler.hidden=false;I[champs[0][0]].focus()};
    p.append(m,b);cible.append(p)}

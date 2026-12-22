@@ -129,3 +129,8 @@ small,body.g small{color:#333}.marque small,aside small{color:#fff}
 aside nav>*{font-weight:700}
 .graf text{fill:#222;font-weight:700}.graf .bulle text{fill:#fff}
 }
+
+/* Promotions, Contenu et Paramètres : trois vues distinctes */
+body:not([data-vue=promo]) :is(#l-codes,#campagnes),body:not([data-vue=param]) :is(#l-livraisons,#apparence){display:none!important}
+body:is([data-vue=promo],[data-vue=param]) #contenu>:not(#l-codes,#l-livraisons),body:is([data-vue=promo],[data-vue=param]) #temoignages{display:none!important}
+body:is([data-vue=promo],[data-vue=param]) button[data-o=contenu]{background:transparent!important}

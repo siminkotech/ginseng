@@ -93,3 +93,9 @@ footer ul{gap:0}
  footer #news input[type=email]{width:220px}
  footer #news button{flex:none}
 }
+
+/* Menu lisible au défilement : texte clair sur fond vert */
+#hd.solid #nav a,#hd.solid .ib{color:#fff!important}
+#hd.solid #nav a:hover,#hd.solid #nav a[aria-current],#hd.solid .ib:hover{background:#ffffff1f}
+/* Cartes produits régulières */
+.pgrid .pc .pi img{width:100%;aspect-ratio:1;object-fit:contain;background:#fff}

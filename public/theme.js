@@ -12,7 +12,7 @@ function installer(){pret=true;document.body.classList.add('g');
  const cote=n('aside'),marque=n('div','','marque'),logo=n('b','GINSENG');marque.append(logo,n('small','Santé • Vitalité • Bien-être'));
  for(const b of nav.querySelectorAll('button'))b.prepend(icone(b.dataset.o));
  const par=o=>q(`button[data-o="${o}"]`,nav),lien=(o,t,f)=>{const a=n('a',t);a.href='#';a.prepend(icone(o));a.onclick=e=>{e.preventDefault();f();mode(o,a)};return a};
- const mode=(o,a)=>{document.body.classList.toggle('rap',o==='rap');document.body.classList.toggle('msg',o==='msg');for(const x of nav.children)x.classList.toggle('on',x===a)};
+ const mode=(o,a)=>{document.body.dataset.vue=o;document.body.classList.toggle('rap',o==='rap');document.body.classList.toggle('msg',o==='msg');for(const x of nav.children)x.classList.toggle('on',x===a)};
  par('stk').lastChild.textContent='Stocks';
  nav.replaceChildren(par('bord'),par('cmd'),par('produits'),par('stk'),par('clients'),lien('promo','Promotions',()=>aller('contenu')),par('contenu'),lien('msg','Messages',()=>aller('bord')),lien('rap','Rapports',()=>aller('bord')),lien('param','Paramètres',()=>aller('contenu')),par('outils'));
  nav.addEventListener('click',e=>{if(e.target.closest('button'))mode('');menu(false);scrollTo(0,0)});

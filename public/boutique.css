@@ -13,3 +13,9 @@
 .bq .pc[hidden],.bq-f[hidden]{display:none}
 .bq .pgrid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
 @media(max-width:760px){.bq{grid-template-columns:1fr}}
+.bq .pc{transition:transform .2s ease,box-shadow .2s ease}
+@media(hover:hover){.bq .pc:hover{transform:translateY(-4px);box-shadow:0 10px 24px #0002}}
+@media(min-width:761px){.bq-f{position:sticky;top:96px}}
+@media(prefers-reduced-motion:reduce){.bq .pc{transition:none}}
+.bq .pgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:1000px){.bq .pgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
