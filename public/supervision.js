@@ -25,10 +25,10 @@ const q=s=>document.querySelector(s),zone=q('#zone'),nav=zone?.querySelector('na
 const n=(t,x='',c='')=>{const e=document.createElement(t);e.textContent=x;e.className=c;return e};
 const T=[['bord','📊 Statistiques','Ventes et diagrammes'],['cmd','🧾 Commandes','Suivi et statuts'],['stk','📦 Stock','Quantités et ruptures'],['clients','👥 Clients','Historique et contacts'],['produits','🍵 Produits','Prix, photos, promotions'],['contenu','🖥️ Contenu','Textes, pages et apparence'],['boost','🚀 Booster','Réseaux sociaux'],['outils','🔐 Sécurité','Mot de passe, sauvegarde, journal']];
 const tuiles=n('div');tuiles.id='tuiles';nav.after(tuiles);
-const accueil=()=>{for(const s of zone.querySelectorAll(':scope>section'))s.hidden=true;nav.hidden=true;tuiles.hidden=false};
-const ouvrir=o=>{tuiles.hidden=true;nav.hidden=false;nav.querySelector(`[data-o="${o==='boost'?'bord':o}"]`).click();(o==='boost'?q('#boost'):nav).scrollIntoView({behavior:'smooth'})};
+const accueil=()=>{for(const s of zone.querySelectorAll(':scope>section'))s.hidden=true;nav.hidden=true;tuiles.hidden=false;retour.hidden=true};
+const ouvrir=o=>{tuiles.hidden=true;nav.hidden=false;retour.hidden=false;nav.querySelector(`[data-o="${o==='boost'?'bord':o}"]`).click();(o==='boost'?q('#boost'):nav).scrollIntoView({behavior:'smooth'})};
 for(const [o,t,d] of T){const b=n('button');b.type='button';const v=n('b','›');v.id='n-'+o;b.append(n('strong',t),v,n('small',d));b.onclick=()=>ouvrir(o);tuiles.append(b)}
-const retour=n('button','← Supervision','retour');retour.type='button';retour.onclick=accueil;nav.prepend(retour);
+const retour=n('button','← Supervision','retour');retour.type='button';retour.onclick=accueil;nav.before(retour);
 const stats=n('div');stats.id='stats';q('#kpi').after(stats);
 const bloc=(titre,lignes,couleur)=>{const a=n('article');a.append(n('h3',titre));const max=Math.max(1,...lignes.map(l=>l[1]));
  for(const [nom,v] of lignes){const l=n('div','','ligne'),i=n('i');i.style.width=v/max*100+'%';if(couleur)i.style.setProperty('--c',couleur);l.append(n('span',nom),i,n('b',v.toLocaleString('fr-FR')));a.append(l)}
