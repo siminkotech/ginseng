@@ -1,0 +1,2 @@
+# Prompt de reprise
+Continue le site GINSENG (Cloudflare Worker ; contenu et images commités sur GitHub, commandes en KV ; dossier joint ; lire RAPPORT.md). Reste : anti-spam Turnstile et limitation des tentatives ; stock chiffré ; frais de livraison ; comparateur, collections et blog détaillé ; promotions et rôles ; SEO (sitemap, robots, Open Graph) ; images responsives et jusqu’à 16 visuels ; sauvegarde/export ; textes légaux validés ; tests mobiles. Ne rien inventer (prix, avis, promesses santé).

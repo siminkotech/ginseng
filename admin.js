@@ -1,0 +1,60 @@
+const $=s=>document.querySelector(s),el=(t,x='')=>Object.assign(document.createElement(t),{textContent:x});
+let jeton='';
+const api=async body=>{const r=await fetch('/api/admin',{method:body?'POST':'GET',headers:{authorization:'Bearer '+jeton},body:body&&JSON.stringify(body)});const d=await r.json();if(!r.ok)throw Error(d.erreur);return d};
+const agir=async b=>{try{await api(b);await charger()}catch(e){$('#msg').textContent=e.message}};
+async function charger(){
+ try{const d=await api();$('#msg').textContent='';$('#zone').hidden=false;
+  $('#stock').replaceChildren(...d.produits.map(p=>{const s=d.stock.find(x=>x.id===p.id),l=el('label',p.nom+(s&&s.qte<=s.seuil?' (stock faible) ':' ')),i=el('input');Object.assign(i,{type:'number',min:0,value:s?s.qte:''});i.onchange=()=>i.value!==''&&agir({action:'stock',id:p.id,qte:+i.value});l.append(i);return l}));
+  $('#cmd').replaceChildren(...d.commandes.map(c=>{const a=el('article'),s=el('select');s.ariaLabel='Statut '+c.ref;d.statuts.forEach(x=>s.add(new Option(x,x,false,x===c.statut)));s.onchange=()=>agir({action:'statut',ref:c.ref,statut:s.value});
+   a.append(el('h3',c.ref+' · '+c.total+' GNF'),el('p',[c.cree,c.nom,c.tel,c.ville].join(' | ')),el('p',JSON.parse(c.lignes).map(l=>l.nom+' x'+l.q).join(', ')),s);return a}));
+  $('#journal').replaceChildren(...d.journal.map(j=>el('li',j.t+' '+j.action)));
+ }catch(e){$('#msg').textContent=e.message}
+}
+$('#login').onsubmit=e=>{e.preventDefault();jeton=$('#jeton').value;charger()};
+
+const telecharger=(nom,txt)=>{const a=el('a');a.href=URL.createObjectURL(new Blob([txt]));a.download=nom;a.click()};
+const lire=async()=>{const r=await fetch('/api/admin?sauvegarde',{headers:{authorization:'Bearer '+jeton}});const d=await r.json();if(!r.ok)throw Error(d.erreur);return d};
+const bouton=(t,f)=>{const b=el('button',t);b.onclick=()=>lire().then(f).catch(e=>$('#msg').textContent=e.message);$('#zone').prepend(b)};
+const cel=v=>{let s=String(v??'');if(/^[=+\-@]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"'};
+bouton('Exporter en CSV',d=>telecharger('commandes.csv','\ufeff'+[['ref','cree','nom','tel','ville','total','statut'],...d.commandes.map(c=>[c.ref,c.cree,c.nom,c.tel,c.ville,c.total,c.statut])].map(l=>l.map(cel).join(';')).join('\n')));
+bouton('Sauvegarder (JSON)',d=>telecharger('sauvegarde.json',JSON.stringify(d,null,1)));
+
+// Produits, promotions, vendeur, restauration (propriétaire)
+const champ=(parent,t,v,type='text')=>{const l=el('label',t+' '),i=el(type==='area'?'textarea':'input');if(type!=='area')i.type=type;if(type==='checkbox')i.checked=v;else i.value=v||'';l.append(i);parent.append(l);return i};
+async function reglagesUI(){
+ const d=await api(),r=d.reglages,f=el('form'),P={},V={};f.id='regl';
+ for(const p of d.produits.filter(p=>!p.ajout)){const o=r.produits[p.id]||{},s=el('fieldset');s.append(el('legend',p.nom));
+  P[p.id]={prix:champ(s,'Prix GNF',o.prix||p.prix,'number'),promo:champ(s,'Prix promo',o.promo,'number'),fin:champ(s,'Fin de promo',o.fin,'date'),dispo:champ(s,'Disponible',o.dispo!==false,'checkbox'),description:champ(s,'Description',o.description,'area'),composition:champ(s,'Composition',o.composition,'area'),preparation:champ(s,'Préparation',o.preparation,'area')};f.append(s)}
+ const s=el('fieldset');s.append(el('legend','Vendeur (pages légales)'));
+ for(const [k,t] of [['nom','Nom'],['forme','Forme juridique'],['rccm','RCCM'],['nif','NIF'],['email','E-mail'],['responsable','Responsable']])V[k]=champ(s,t,r.vendeur[k]);
+ f.append(s,el('button','Enregistrer'));
+ f.onsubmit=e=>{e.preventDefault();const val=(o,fn)=>Object.fromEntries(Object.entries(o).map(([k,i])=>[k,fn(k,i)]));
+  agir({action:'reglages',reglages:{vendeur:val(V,(k,i)=>i.value),produits:val(P,(id,c)=>val(c,(k,i)=>k==='dispo'?i.checked:i.type==='number'?+i.value:i.value))}}).then(()=>$('#msg').textContent||($('#msg').textContent='Enregistré.'))};
+ const h=el('h2','Restaurer une sauvegarde'),file=champ(h,'',null,'file');file.accept='.json';file.ariaLabel='Fichier de sauvegarde';
+ file.onchange=async()=>{if(!file.files[0]||prompt('Les données actuelles seront remplacées. Écrivez RESTAURER')!=='RESTAURER')return;
+  try{await agir({action:'restaurer',donnees:JSON.parse(await file.files[0].text())})}catch{$('#msg').textContent='Fichier illisible'}};
+ $('#regl')?.parentNode.remove();const box=el('div');box.append(el('h2','Produits et promotions'),f,h);$('#zone').append(box);
+}
+$('#login').addEventListener('submit',()=>reglagesUI().catch(()=>{}));
+
+// Nouveaux produits, articles, FAQ, codes promo, abonnés
+const reduire=async f=>{const i=await createImageBitmap(f),k=Math.min(1,1000/Math.max(i.width,i.height)),c=el('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);const [t,data]=c.toDataURL('image/webp',.8).split(',');return(await api({action:'image',type:t.slice(5).split(';')[0],data})).photo};
+const LISTES={produits:['Nouveaux produits',[['nom','Nom'],['categorie','Catégorie'],['prix','Prix GNF','number'],['description','Description','area'],['photo','Photo','file']]],articles:['Articles',[['titre','Titre'],['texte','Texte','area'],['photo','Photo','file']]],faq:['FAQ',[['q','Question'],['r','Réponse','area']]],codes:['Codes promo',[['code','Code'],['pct','Remise %','number'],['fin','Fin','date']]]};
+async function contenuUI(){
+ const d=await api(),C=d.reglages.contenu,box=el('div');box.id='contenu';
+ const envoyer=async()=>{try{await api({action:'contenu',contenu:C});await contenuUI();await charger();$('#msg').textContent='Enregistré.'}catch(e){$('#msg').textContent=e.message}};
+ for(const [k,[titre,champs]] of Object.entries(LISTES)){
+  const f=el('form'),I={};f.id='f-'+k;box.append(el('h2',titre));
+  for(const x of C[k]){const p=el('p',(x.nom||x.titre||x.q||x.code)+' '),b=el('button','Supprimer');b.type='button';b.onclick=()=>{if(confirm('Supprimer ?')){C[k].splice(C[k].indexOf(x),1);envoyer()}};p.append(b);box.append(p)}
+  for(const [n,t,type] of champs){I[n]=champ(f,t,'',type);if(type==='file')I[n].accept='image/*';else if(n!=='fin')I[n].required=true}
+  f.append(el('button','Ajouter'));
+  f.onsubmit=async e=>{e.preventDefault();const o={};
+   try{for(const [n,,type] of champs)o[n]=type==='file'?(I[n].files[0]?await reduire(I[n].files[0]):''):type==='number'?+I[n].value:I[n].value}catch(err){$('#msg').textContent=err.message;return}
+   if(k==='produits')o.id='p-'+Date.now().toString(36);C[k].push(o);envoyer()};
+  box.append(f);
+ }
+ box.append(el('h2','Abonnés newsletter ('+d.abonnes.length+')'));
+ for(const a of d.abonnes){const p=el('p',a.email+' '),b=el('button','Retirer');b.onclick=async()=>{await api({action:'desabonner',email:a.email});contenuUI()};p.append(b);box.append(p)}
+ $('#contenu')?.remove();$('#zone').append(box);
+}
+$('#login').addEventListener('submit',()=>contenuUI().catch(()=>{}));

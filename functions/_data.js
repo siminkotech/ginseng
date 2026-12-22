@@ -1,0 +1,1 @@
+export default [{"id": "boite", "nom": "Boîte de thé au ginseng", "prix": 15000}, {"id": "sachet", "nom": "Sachet de thé au ginseng", "prix": 2000}]
