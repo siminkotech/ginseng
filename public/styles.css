@@ -65,3 +65,31 @@ h1,h2,h3{text-wrap:balance}p{text-wrap:pretty}
 #toast{top:calc(84px + env(safe-area-inset-top));bottom:auto}
 @media (max-width:600px){#ia-btn{width:52px;height:52px;padding:0;font-size:0}#ia-btn::before{content:"✦";font-size:1.3rem}}
 @media (max-width:760px){.bq-f.outils{padding:0;border:0;background:none}.bq-f summary{width:100%}.bq-tri{display:flex;align-items:center;gap:12px}.bq-tri select{flex:1}}
+
+/* Pied de page compact : 4 colonnes puis newsletter sur une bande */
+footer{padding:40px 0 96px}
+footer .pied{grid-template-columns:1.3fr 1fr 1.2fr 1.4fr;gap:24px 32px;align-items:start}
+footer .pied h3{margin-top:0}
+footer .copy{margin:24px 0 0}
+footer #news{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;margin-top:28px;padding-top:20px;border-top:1px solid #ffffff2e}
+footer #news p{margin:0}
+footer #news label{display:flex;align-items:center;gap:10px}
+footer #news input[type=email]{width:280px;max-width:100%}
+footer #news [role=status]:empty{display:none}
+@media (max-width:760px){
+ footer{padding:32px 0 110px}
+ footer .pied{grid-template-columns:1fr 1fr;gap:24px 16px}
+ footer .pied>div:first-child,footer .pied>div:last-child{grid-column:1/-1}
+ footer #news{flex-direction:column;align-items:stretch}
+ footer #news p:first-child label{flex-direction:column;align-items:stretch;gap:6px}
+ footer #news input[type=email]{width:100%}
+}
+footer .wrap{display:flex;flex-direction:column}
+footer .copy{order:3;margin:16px 0 0;padding-top:12px}
+footer ul{gap:0}
+@media (min-width:761px){
+ footer #news{flex-wrap:nowrap;gap:16px;font-size:.85rem}
+ footer #news p:first-child{flex:none}
+ footer #news input[type=email]{width:220px}
+ footer #news button{flex:none}
+}
