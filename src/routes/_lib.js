@@ -23,6 +23,13 @@ async function semer(env){
   const sql=(k,v)=>env.DB.prepare('INSERT INTO reglages VALUES(?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v').bind(k,JSON.stringify(v));
   await env.DB.batch([sql('contenu',c),sql('tisanes',true)]);
  }
+ // Mise à jour unique : boutique à 16 produits. Les n° 8 à 10 sont masqués, pas supprimés.
+ if(!await lire(env,'tisanes16',null)){
+  const c={...VIDE,...await lire(env,'contenu',VIDE)},options={...c.options};
+  for(const g of['ginseng','goji'])for(const n of[8,9,10]){const id=`tisane-${g}-${n}`;options[id]={...options[id],actif:false}}
+  const sql=(k,v)=>env.DB.prepare('INSERT INTO reglages VALUES(?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v').bind(k,JSON.stringify(v));
+  await env.DB.batch([sql('contenu',{...c,options}),sql('tisanes16',true)]);
+ }
  seme=true;
 }
 export async function reglages(env){

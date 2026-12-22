@@ -7,7 +7,7 @@ async function gestionUI(){
  z.replaceChildren(el('h2','Catégories (une par ligne)'));
  const cats=champ(z,'Catégories',C.categories.join('\n'),'area');
  z.append(bouton('Enregistrer les catégories',()=>envoyer(c=>c.categories=cats.value.split('\n'))),el('h2','Options des produits'));
- const FICHES=[['p-coffret','Coffret GINSING','Coffrets','coffret'],['p-pochette','Pochette de thé GINSING','Pochettes','sachet-noir'],['p-tasse','Tasse GINSING','Accessoires','tasse-marque']].filter(x=>!d.produits.some(p=>p.id===x[0]||p.nom===x[1]));
+ const FICHES=[['p-coffret','Coffret GINSENG','Coffrets','coffret'],['p-pochette','Pochette de thé GINSENG','Pochettes','sachet-noir'],['p-tasse','Tasse GINSENG','Accessoires','tasse-marque']].filter(x=>!d.produits.some(p=>p.id===x[0]||p.nom===x[1]));
  if(FICHES.length)z.append(bouton('Créer les '+FICHES.length+' fiches brouillons (masquées, prix à saisir)',()=>envoyer(c=>{for(const [id,nom,categorie,img] of FICHES){c.produits.push({id,nom,categorie,prix:0,description:'',composition:'',photo:''});c.galeries[id]=['assets/galerie/'+img+'.webp'];c.options[id]={actif:false}}})));
  for(const p of d.produits){
   const o=C.options[p.id]||{},det=el('details'),I={},l=el('label','Catégorie '),s=el('select');

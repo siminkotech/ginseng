@@ -36,3 +36,32 @@ footer .pied{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr
 footer h3{color:#F5BD20;font-size:1.1rem;margin:0 0 12px}
 footer .copy{border-top:1px solid #ffffff2e;margin:32px 0;padding-top:16px}
 footer input:not([type=checkbox]){max-width:420px}
+
+/* Palette GINSENG */
+:root{--forest:#0B3D1F;--deep:#0B3D1F;--gold:#D4AF37;--cream:#F8F6F0;--ink:#2E2E2E}
+#hd{background:#0B3D1F!important;color:#fff}#hd nav a,#hd .ib{color:#fff}#hd nav a:hover{color:#D4AF37}
+#hd .logo img.l,footer .logo img.l{display:block!important}#hd .logo img.d,footer .logo img.d{display:none!important}
+header .logo img{width:185px}footer{background:#0B3D1F;color:#fff}footer h3{color:#D4AF37}
+.bdg{background:#E91E63!important;color:#fff!important}
+.btn.b-gold{background:#D4AF37;border-color:#D4AF37;color:#14220f;font-weight:700}
+.pc .btn[data-act=add],.btn.vh-v{background:#0B3D1F;border-color:#0B3D1F;color:#fff}
+.pc .price{color:#0B3D1F;font-weight:700}.pc{background:#fff;border-radius:14px;text-align:center;overflow:hidden}.pc .ac{justify-content:center}
+.vh{position:relative;min-height:540px;display:flex;align-items:center;padding:56px max(24px,calc((100% - 1180px)/2));background:linear-gradient(90deg,#0B3D1F 30%,#0B3D1F00 62%),url(assets/hero.webp) right center/auto 100% no-repeat,#0B3D1F;color:#fff}
+.vh-t{max-width:520px}.vh h1{color:#fff;font-size:clamp(3.2rem,8vw,6rem)}.vh h1 em{font-style:normal;color:#D4AF37}.vh .slogan{font-size:1.9rem;line-height:1.25}.vh .btn{margin:6px 8px 0 0}.vh-o{border:1px solid #D4AF37;color:#fff}
+.rassure{display:grid!important;grid-template-columns:repeat(4,1fr);max-width:1180px;margin:-18px auto 0!important;position:relative;background:#F8F6F0;border-radius:16px;padding:18px!important;list-style:none;box-shadow:0 8px 24px #0b3d1f1f}.rassure li{text-align:center}.rassure b{display:block;color:#0B3D1F}
+.accueil #selection{padding:56px 0 8px}.accueil .pgrid{grid-template-columns:repeat(4,minmax(0,1fr))}.accueil .pgrid>:nth-child(n+9){display:none}
+@media(max-width:900px){.accueil .pgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.rassure{grid-template-columns:repeat(2,1fr);margin:12px!important}
+.vh{display:block;padding:0 0 32px;min-height:0;background:#0B3D1F}.vh:before{content:"";display:block;aspect-ratio:1152/728;background:url(assets/hero.webp) center/cover}.vh-t{padding:20px 20px 0}}
+.vh{margin-top:84px;min-height:500px}
+
+/* Finitions : fluidité et lisibilité */
+@view-transition{navigation:auto}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}
+a,button,input,select,textarea{touch-action:manipulation}
+a,button{transition:background-color .2s,color .2s,border-color .2s,opacity .2s}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+h1,h2,h3{text-wrap:balance}p{text-wrap:pretty}
+#toast{top:calc(84px + env(safe-area-inset-top));bottom:auto}
+@media (max-width:600px){#ia-btn{width:52px;height:52px;padding:0;font-size:0}#ia-btn::before{content:"✦";font-size:1.3rem}}
+@media (max-width:760px){.bq-f.outils{padding:0;border:0;background:none}.bq-f summary{width:100%}.bq-tri{display:flex;align-items:center;gap:12px}.bq-tri select{flex:1}}

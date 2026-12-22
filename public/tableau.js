@@ -25,7 +25,7 @@ function boutonFacture(c,v){const b=el('button','Facture');b.onclick=()=>{
  const t=el('table'),ligne=(cells,tag='td')=>{const tr=el('tr');tr.append(...cells.map(x=>el(tag,x)));t.append(tr)};
  ligne(['Produit','Quantité','Prix unitaire','Montant'],'th');const L=JSON.parse(c.lignes);for(const l of L)ligne([l.nom,l.q,gnf(l.prix),gnf(l.q*l.prix)]);
  const frais=L[0].frais||0,remise=L.reduce((s,l)=>s+l.q*l.prix,0)+frais-c.total;if(frais)ligne(['Livraison','','',gnf(frais)]);if(remise>0)ligne(['Remise','','','- '+gnf(remise)]);ligne(['Total','','',gnf(c.total)],'th');
- $('#facture').replaceChildren(el('h1','GINSING'),el('p',[v.nom,v.forme,v.rccm&&'RCCM '+v.rccm,v.nif&&'NIF '+v.nif,v.email].filter(Boolean).join(', ')),el('h2','Facture '+c.ref),el('p','Date : '+c.cree.slice(0,10)),el('p','Client : '+[c.nom,c.tel,c.ville,c.adresse].filter(Boolean).join(', ')),t);print()};return b}
+ $('#facture').replaceChildren(el('h1','GINSENG'),el('p',[v.nom,v.forme,v.rccm&&'RCCM '+v.rccm,v.nif&&'NIF '+v.nif,v.email].filter(Boolean).join(', ')),el('h2','Facture '+c.ref),el('p','Date : '+c.cree.slice(0,10)),el('p','Client : '+[c.nom,c.tel,c.ville,c.adresse].filter(Boolean).join(', ')),t);print()};return b}
 
 function clients(d){
  const M=new Map();

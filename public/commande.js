@@ -14,7 +14,7 @@ const tel=document.querySelector('#ct');
 if(tel){const l=document.createElement('label');l.className='f';l.textContent='Code promo ';const i=document.createElement('input'),m=document.createElement('small');m.setAttribute('role','status');l.append(i,m);document.querySelector('#cs').before(l);
  i.onchange=async()=>{remise=null;m.textContent='';if(!i.value.trim())return;const r=await envoi('/api/code?c='+encodeURIComponent(i.value.trim())).catch(()=>null);if(r?.ok){remise=await r.json();m.textContent='-'+remise.pct+' % appliqué à la confirmation'}else m.textContent='Code non valide'}}
 const pied=document.querySelector('footer .wrap');
-if(pied){const f=document.createElement('form');f.id='news';f.innerHTML='<p><label>Newsletter, votre e-mail <input type="email" name="email" required></label></p><p><label><input type="checkbox" name="accord" required> J’accepte de recevoir les nouvelles de GINSING. Retrait sur simple demande.</label></p><button class="btn b-gold">S’abonner</button><p role="status"></p>';
+if(pied){const f=document.createElement('form');f.id='news';f.innerHTML='<p><label>Newsletter, votre e-mail <input type="email" name="email" required></label></p><p><label><input type="checkbox" name="accord" required> J’accepte de recevoir les nouvelles de GINSENG. Retrait sur simple demande.</label></p><button class="btn b-gold">S’abonner</button><p role="status"></p>';
  f.onsubmit=async e=>{e.preventDefault();const r=await envoi('/api/newsletter',{method:'POST',body:JSON.stringify({email:f.email.value,accord:f.accord.checked})}).catch(()=>null);f.querySelector('[role=status]').textContent=r?.ok?'Inscription enregistrée.':'Inscription impossible pour le moment.'};pied.append(f)}
 })();
 

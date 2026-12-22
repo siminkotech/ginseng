@@ -13,5 +13,3 @@
 .bq .pc[hidden],.bq-f[hidden]{display:none}
 .bq .pgrid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
 @media(max-width:760px){.bq{grid-template-columns:1fr}}
-
-body:not(.menu) #hd:not(.solid){background:#0A2D1C}

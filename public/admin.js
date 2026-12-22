@@ -3,7 +3,7 @@ let jeton='';
 const api=async body=>{const r=await fetch('/api/admin',{method:body?'POST':'GET',headers:{authorization:'Bearer '+jeton},body:body&&JSON.stringify(body)});const d=await r.json();if(!r.ok)throw Error(d.erreur);return d};
 const agir=async b=>{try{await api(b);await charger()}catch(e){$('#msg').textContent=e.message}};
 const lien=(t,href)=>Object.assign(el('a',t),{href,target:'_blank',rel:'noopener'});
-const contacts=c=>{const n=c.tel.length===9?'224'+c.tel:c.tel;return[lien('WhatsApp',`https://wa.me/${n}?text=${encodeURIComponent('Bonjour '+c.nom+', au sujet de votre commande GINSING '+c.ref+'.')}`),lien('Appeler','tel:+'+n)]};
+const contacts=c=>{const n=c.tel.length===9?'224'+c.tel:c.tel;return[lien('WhatsApp',`https://wa.me/${n}?text=${encodeURIComponent('Bonjour '+c.nom+', au sujet de votre commande GINSENG '+c.ref+'.')}`),lien('Appeler','tel:+'+n)]};
 const filtrer=()=>{const q=$('#q').value.trim().toLowerCase(),s=$('#filtre').value;for(const a of $('#cmd').children)a.hidden=!(a.dataset.q.includes(q)&&(!s||a.dataset.s===s))};
 $('#q').oninput=$('#filtre').onchange=filtrer;
 for(const b of document.querySelectorAll('nav button'))b.onclick=()=>{for(const x of document.querySelectorAll('nav button')){x.setAttribute('aria-pressed',x===b);$('#t-'+x.dataset.o).hidden=x!==b}$('#msg').textContent=''};
