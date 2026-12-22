@@ -86,3 +86,37 @@ body:not(.rap) #t-bord>:not(#acc,#msg,#rap){display:none}
 .prod img{aspect-ratio:auto;height:92px}.prod{gap:2px}.prod button{padding:5px;min-height:0}
 .ban{height:166px}.kc{height:100px}.kc>span{padding:15px}.promo{padding:16px}.duo,.cartes{margin:10px 0}
 }
+@media screen{
+.graf svg{width:100%;max-height:none}.graf .jour{text-anchor:middle}
+#acc>*{animation:entree .45s ease both}#acc>:nth-child(2){animation-delay:.06s}#acc>:nth-child(3){animation-delay:.12s}#acc>:nth-child(4){animation-delay:.18s}
+.kc,.prod,.promo{transition:transform .2s,box-shadow .2s}.kc:hover,.prod:hover{transform:translateY(-3px);box-shadow:0 8px 20px #003B1622}
+}
+@media screen and (min-width:1000px){
+body.g{padding:0 16px 0 264px}
+aside{bottom:auto;height:var(--h);width:248px;display:flex;flex-direction:column;overflow:hidden}
+aside>*{flex-shrink:0}aside .mot{flex:1;min-height:0;display:flex;align-items:flex-end;justify-content:center;margin:8px 0;padding:8px;font-size:.95rem}
+.marque b{font-size:38px}
+.haut{height:63px;box-sizing:border-box}
+body.fit{overflow:hidden}body.fit main{padding:0;margin:0}
+body.fit #t-bord{margin:0;height:calc(var(--h) - 63px);overflow:hidden}
+body.fit #acc{display:grid;grid-template-rows:176px 108px minmax(0,1.02fr) minmax(0,1fr);gap:12px;height:100%;padding-bottom:14px;box-sizing:border-box}
+body.fit #acc>*{margin:0;min-height:0}
+body.fit .ban{height:auto;margin:0 -16px}body.fit .kc{height:auto}
+body.fit .duo{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);grid-template-rows:100%}
+body.fit .duo>*{min-height:0;overflow:hidden;box-sizing:border-box}
+body.fit .ventes{display:flex;flex-direction:column}body.fit .graf{flex:1;min-height:0}body.fit .graf svg{height:100%}
+body.fit .prods{height:calc(100% - 42px)}body.fit .prod{min-height:0}body.fit .prod img{flex:1;min-height:0;height:0}
+}
+@media screen and (max-width:999px){
+body.g{padding:0 12px 24px}aside{transform:translateX(-100%);width:248px;bottom:0;overflow:auto}.menu aside{transform:none}.haut .burger{display:block}.menu .voile{display:block;position:fixed;inset:0;background:#0008;z-index:35}
+.haut{margin:0 -12px;padding:8px 12px}.qui summary b,.qui summary small,.qui summary::after{display:none}
+.ban{margin:0 -12px;height:auto;padding:14px}.ban p{font-size:13px}
+.duo{grid-template-columns:minmax(0,1fr)}.cartes{gap:8px}
+}
+@media screen and (max-width:600px){.cmdl{grid-template-columns:40px minmax(0,1fr) auto}.cmdl>div:nth-of-type(2){grid-column:2}.prods{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){#acc>*{animation:none}}
+@media screen{#acc button span,#acc a span:has(svg){color:inherit;background:none;padding:0}#acc .prod button{color:#fff}#acc .ban{background-image:linear-gradient(90deg,#eef0c4 46%,#eef0c400 66%),url(assets/galerie/admin-banniere.webp)}}
+@media screen and (max-width:600px){#acc .ban{background-image:linear-gradient(#eef0c4ee,#eef0c4aa),url(assets/galerie/admin-banniere.webp)}
+.cmdl>em{grid-column:2/4;justify-self:start;white-space:nowrap}.cmdl>img{grid-row:span 3}
+.graf .jour,.graf text{font-size:19px}.graf .bulle{display:none}.graf svg{min-height:130px}}
+.graf svg{overflow:visible}

@@ -32,10 +32,9 @@ const carte=(titre,valeur,o,f,or)=>{const a=n('div','','kc'+(or?' or':''));a.app
  if(f){const s=serie(14,1,f).map(x=>x.v),av=s.slice(0,7).reduce((x,y)=>x+y,0),ap=s.slice(7).reduce((x,y)=>x+y,0),g=n('i');g.innerHTML=courbe(s.slice(7));a.append(g);if(av){const p=Math.round((ap-av)/av*100);a.append(n('em',(p<0?'↓ ':'↑ +')+p+' % sur 7 j'))}}return a};
 function ventes(box){const[nb,pas]={7:[7,1],30:[30,1],90:[13,7],365:[12,30]}[jours],s=serie(nb,pas,ca),m=Math.max(...s.map(x=>x.v));
  const t=n('div','','tetiere'),per=n('div','','per');for(const[k,l]of[[7,'7 jours'],[30,'30 jours'],[90,'3 mois'],[365,'1 an']])per.append(bouton(l,()=>{jours=k;ventes(box)},k===jours?'actif':''));t.append(Object.assign(n('h3','📊 Évolution des ventes'),{className:'h-graf'}),per);
- const g=n('div','','graf');const M=Math.max(1,m),X=i=>55+i*535/(s.length-1),Y=v=>200-v/M*170,P=s.map((x,i)=>X(i)+','+Y(x.v)).join(' '),court=v=>v>=1e6?+(v/1e6).toFixed(1)+'M':v>=1e3?Math.round(v/1e3)+'k':Math.round(v);
- g.innerHTML='<svg viewBox="0 0 600 210">'+[0,1,2,3,4].map(i=>`<path class="grille" d="M55 ${200-i*42.5}H590"/><text x="0" y="${204-i*42.5}">${m?court(M*i/4):i?'':0}</text>`).join('')+`<polygon points="55,200 ${P} 590,200"/><polyline points="${P}"/>`+s.map((x,i)=>`<circle cx="${X(i)}" cy="${Y(x.v)}" r="${s.length>14?2:4.5}"><title>${gnf(x.v)}</title></circle>`).join('')+(m?`<g class="bulle"><rect x="475" y="${Math.max(0,Y(s.at(-1).v)-30)}" width="115" height="20" rx="6"/><text x="532" y="${Math.max(0,Y(s.at(-1).v)-30)+14}">${gnf(s.at(-1).v)}</text></g>`:'')+'</svg>';
- const axe=n('div','','axe');s.filter((_,i)=>i%Math.ceil(nb/7)===0).forEach(x=>axe.append(n('span',x.j.toLocaleDateString('fr-FR',{weekday:jours===7?'short':undefined,day:'numeric',month:'short'}))));
- box.replaceChildren(t,g,axe)}
+ const g=n('div','','graf');const M=Math.max(1,m),X=i=>52+i*720/(s.length-1),Y=v=>160-v/M*130,P=s.map((x,i)=>X(i)+','+Y(x.v)).join(' '),court=v=>v>=1e6?+(v/1e6).toFixed(1)+'M':v>=1e3?Math.round(v/1e3)+'k':Math.round(v),hi=s.findLastIndex(x=>x.v===m),bx=Math.min(670,Math.max(52,X(hi)-60)),pas2=Math.ceil(s.length/7);
+ g.innerHTML='<svg viewBox="0 0 790 195">'+[0,1,2,3,4].map(i=>`<path class="grille" d="M52 ${160-i*32.5}H772"/><text x="0" y="${164-i*32.5}">${m?court(M*i/4):i?'':0}</text>`).join('')+`<polygon points="52,160 ${P} 772,160"/><polyline points="${P}"/>`+s.map((x,i)=>`<circle cx="${X(i)}" cy="${Y(x.v)}" r="${s.length>14?2:4.5}"><title>${x.j.toLocaleDateString('fr-FR')} : ${gnf(x.v)}</title></circle>`+((s.length-1-i)%pas2?'':`<text class="jour" x="${X(i)}" y="182">${x.j.toLocaleDateString('fr-FR',{day:'numeric',month:'short'})}</text>`)).join('')+(m?`<g class="bulle"><rect x="${bx}" y="${Y(m)-28}" width="120" height="20" rx="6"/><text x="${bx+60}" y="${Y(m)-14}">${gnf(m)}</text></g>`:'')+'</svg>';
+ box.replaceChildren(t,g)}
 const bloc=(titre,o,texte)=>{const b=n('div','','bloc'),t=n('div','','tetiere');t.append(n('h3',titre));if(o)t.append(bouton(texte,()=>aller(o),'lien'));b.append(t);return b};
 const barres=(titre,l)=>{const b=bloc(titre),m=Math.max(1,...l.map(x=>x[1]));for(const[k,v]of l){const r=n('div','','ligne'),i=n('i');i.style.width=v/m*100+'%';r.append(n('span',k),i,n('b',v));b.append(r)}if(!l.length)b.append(n('p','Aucune donnée.'));return b};
 function dessiner(){const C=D.commandes,acc=q('#acc'),neuf=C.filter(c=>c.statut==='nouvelle').length;q('.cloche b').textContent=neuf||'';const bc=q('aside [data-o="cmd"]');bc.querySelector('.badge')?.remove();if(neuf)bc.append(n('em',neuf,'badge'));
@@ -53,6 +52,13 @@ function dessiner(){const C=D.commandes,acc=q('#acc'),neuf=C.filter(c=>c.statut=
  for(const[t,h]of[['WhatsApp','https://wa.me/?text='+u],['Facebook','https://www.facebook.com/sharer/sharer.php?u='+u],['Instagram','https://www.instagram.com/'],['TikTok','https://ads.tiktok.com/']]){const l=n('a',t);l.href=h;l.target='_blank';l.rel='noopener';boost.append(l)}
  acc.replaceChildren(ban,cartes,r1,r2);q('#rap').replaceChildren(n('h2','Rapports'),r3,boost);
  const ab=bloc('Messages');ab.append(n('p','Aucune messagerie n’est connectée. Les échanges avec les clients se font sur WhatsApp.'),n('p','Abonnés à la newsletter : '+D.abonnes.length));for(const x of D.abonnes.slice(0,50))ab.append(n('p',x.email||String(x)));q('#msg').replaceChildren(ab)}
-const origine=window.tableau;window.tableau=d=>{origine(d);D=d;if(!pret)installer();dessiner();fetch('/catalog.json').then(r=>r.json()).then(c=>{cat=c.items;dessiner()}).catch(()=>{})};
+// Ajuste le tableau de bord pour qu'il tienne entièrement dans la fenêtre (ordinateur)
+function ajuster(){const b=document.body,fit=innerWidth>=1000&&!b.classList.contains('rap')&&!b.classList.contains('msg')&&!bord.hidden;
+ b.classList.toggle('fit',fit);if(innerWidth<1000){b.style.zoom='';return}
+ const z=Math.min(innerWidth/1672,innerHeight/941);b.style.zoom=z;b.style.setProperty('--h',innerHeight/z+'px')}
+addEventListener('resize',ajuster);nav.addEventListener('click',()=>setTimeout(ajuster));
+let vu='';const origine=window.tableau;window.tableau=async d=>{origine(d);D=d;if(!pret)installer();
+ try{cat=(await(await fetch('/catalog.json')).json()).items}catch{}
+ const e=JSON.stringify([d.commandes,d.stock,d.abonnes,d.visites,cat]);if(e!==vu){vu=e;dessiner()}ajuster()};
 setInterval(()=>{if(pret&&!document.hidden&&!bord.hidden&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName))charger()},60000);
 })();
