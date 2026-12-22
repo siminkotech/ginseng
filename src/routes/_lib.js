@@ -12,9 +12,23 @@ const lire=async(env,k,d)=>{const r=await env.DB.prepare('SELECT v FROM reglages
 export const VIDE={produits:[],articles:[],faq:[],codes:[],livraisons:[],galeries:{},options:{},categories:[],site:{},temoignages:[],campagnes:[]};
 const echap=s=>String(s??'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 export const vignettes=p=>p.photos.length>1?`<div class="vignettes" style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:8px">${p.photos.map((s,i)=>`<button type="button" aria-pressed="${!i}" aria-label="Photo ${i+1}" style="padding:2px;cursor:pointer"><img src="${echap(s)}" alt="" style="width:56px;height:56px;object-fit:contain;display:block"></button>`).join('')}</div><script src="galerie.js" defer></script>`:'';
+// 20 tisanes ajoutées une seule fois dans la base : elles restent modifiables dans l'admin
+const TISANES=Array.from({length:20},(_,i)=>{const g=i<10,n=i%10+1;return{id:(g?'tisane-ginseng-':'tisane-goji-')+n,nom:(g?'Tisane Ginseng Cinq Trésors n° ':'Tisane mûre, goji et chrysanthème n° ')+n,categorie:'Tisanes',description:'Tisane en sachets.',composition:'',prix:50000,photo:'assets/galerie/'+(g?'tisane-ginseng-tresors':'tisane-mure-goji')+'.webp'}});
+let seme=false;
+async function semer(env){
+ if(seme)return;
+ if(!await lire(env,'tisanes',null)){
+  const c={...VIDE,...await lire(env,'contenu',VIDE)};
+  c.produits=[...c.produits,...TISANES.filter(t=>!c.produits.some(p=>p.id===t.id))];
+  const sql=(k,v)=>env.DB.prepare('INSERT INTO reglages VALUES(?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v').bind(k,JSON.stringify(v));
+  await env.DB.batch([sql('contenu',c),sql('tisanes',true)]);
+ }
+ seme=true;
+}
 export async function reglages(env){
  if(!env.DB)return{produits:{},vendeur:{},contenu:VIDE};
  await base(env);
+ await semer(env);
  return{...await lire(env,'site',{produits:{},vendeur:{}}),contenu:{...VIDE,...await lire(env,'contenu',VIDE)}};
 }
 export const jour=()=>new Date().toISOString().slice(0,10);

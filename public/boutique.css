@@ -1,0 +1,15 @@
+.bq-ban{background:linear-gradient(rgba(6,26,18,.7),rgba(6,26,18,.7)),url(assets/galerie/ambiance-table.webp) center/cover;color:#fff;border-radius:18px;padding:48px 24px;margin-bottom:24px}
+.bq-ban h1,.bq-ban p{color:#fff;margin:0 0 8px}
+.bq{display:grid;grid-template-columns:240px minmax(0,1fr);gap:24px;align-items:start}
+.bq-f{border:1px solid rgba(128,128,128,.35);border-radius:14px;padding:16px}
+.bq-f summary{font-weight:600;cursor:pointer}
+.bq-f label,.bq-f output,.bq-f legend{display:block;margin-top:12px}
+.bq-f input[type=search],.bq-f input[type=range]{width:100%}
+.bq-f fieldset{border:0;padding:0;margin:0}
+.bq-f .chk{display:flex;gap:8px;align-items:center;margin:8px 0}
+.bq-f .chk b{margin-left:auto}
+.bq-f button{margin-top:12px}
+.bq-tri{display:block;text-align:right;margin-bottom:12px}
+.bq .pc[hidden],.bq-f[hidden]{display:none}
+.bq .pgrid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+@media(max-width:760px){.bq{grid-template-columns:1fr}}
