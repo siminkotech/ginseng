@@ -78,3 +78,10 @@ nav button.retour{border-color:#22d3ee}
 @media screen and (max-width:560px){#tuiles{grid-template-columns:1fr}}
 @keyframes balaye{60%,100%{left:130%}}
 @keyframes onde{from{transform:scaleY(.15)}}
+@media screen{
+#t-bord>h2{margin-top:0}
+#centre{margin:0;border:0}
+#centre h2{margin-top:6px}
+#t-bord>label{display:inline-block;margin:18px 16px 6px 0;vertical-align:top}
+#vl{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px 14px;align-items:end}
+}
