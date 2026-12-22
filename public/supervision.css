@@ -54,3 +54,27 @@ nav button.retour{border-color:#22d3ee}
 }
 [hidden]{display:none!important}
 @keyframes pousse{from{transform:scaleX(0)}}
+@media screen{
+#tete{position:sticky;top:0;z-index:30;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;background:#030b12;border-bottom:1px solid #155e63}
+#tete h1{margin:0;font-size:1.6rem}
+#tete nav{position:static;padding:0;background:none}
+#burger{display:none;margin:0;font-size:1.4rem;position:relative;z-index:2}
+#centre{margin-top:34px;border-top:1px solid #155e63}
+#tuiles{grid-template-columns:repeat(4,1fr)}
+#tuiles button{position:relative;overflow:hidden;min-height:190px}
+#tuiles button::after{content:"";position:absolute;top:0;bottom:0;width:45%;left:-60%;background:linear-gradient(100deg,transparent,#22d3ee22,transparent);animation:balaye 4s ease-in-out infinite;pointer-events:none}
+.onde{display:flex;align-items:flex-end;gap:3px;height:42px;width:100%}
+.onde i{flex:1;height:100%;background:linear-gradient(#22d3ee,#00e5a011);transform-origin:bottom;animation:onde 1.6s ease-in-out infinite alternate}
+#kpi{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+}
+@media screen and (max-width:1000px){
+#tuiles{grid-template-columns:repeat(2,1fr)}
+#burger{display:block}
+#tete h1{font-size:1.2rem}
+#tete nav{position:fixed;inset:0;z-index:1;flex-direction:column;flex-wrap:nowrap;padding:90px 28px 30px;background:#04121c;overflow:auto;transform:translateX(100%);visibility:hidden;transition:transform .35s,visibility .35s}
+#tete.ouvert nav{transform:none;visibility:visible}
+#tete nav button{font-size:1.4rem;text-align:left}
+}
+@media screen and (max-width:560px){#tuiles{grid-template-columns:1fr}}
+@keyframes balaye{60%,100%{left:130%}}
+@keyframes onde{from{transform:scaleY(.15)}}
