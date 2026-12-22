@@ -2,11 +2,18 @@ const $=s=>document.querySelector(s),el=(t,x='')=>Object.assign(document.createE
 let jeton='';
 const api=async body=>{const r=await fetch('/api/admin',{method:body?'POST':'GET',headers:{authorization:'Bearer '+jeton},body:body&&JSON.stringify(body)});const d=await r.json();if(!r.ok)throw Error(d.erreur);return d};
 const agir=async b=>{try{await api(b);await charger()}catch(e){$('#msg').textContent=e.message}};
+const lien=(t,href)=>Object.assign(el('a',t),{href,target:'_blank',rel:'noopener'});
+const contacts=c=>{const n=c.tel.length===9?'224'+c.tel:c.tel;return[lien('WhatsApp',`https://wa.me/${n}?text=${encodeURIComponent('Bonjour '+c.nom+', au sujet de votre commande GINSENG '+c.ref+'.')}`),lien('Appeler','tel:+'+n)]};
+const filtrer=()=>{const q=$('#q').value.trim().toLowerCase(),s=$('#filtre').value;for(const a of $('#cmd').children)a.hidden=!(a.dataset.q.includes(q)&&(!s||a.dataset.s===s))};
+$('#q').oninput=$('#filtre').onchange=filtrer;
+for(const b of document.querySelectorAll('nav button'))b.onclick=()=>{for(const x of document.querySelectorAll('nav button')){x.setAttribute('aria-pressed',x===b);$('#t-'+x.dataset.o).hidden=x!==b}$('#msg').textContent=''};
 async function charger(){
- try{const d=await api();$('#msg').textContent='';$('#zone').hidden=false;
+ try{const d=await api();$('#msg').textContent='';$('#zone').hidden=false;$('#login').hidden=true;
+  if($('#filtre').length<2)d.statuts.forEach(x=>$('#filtre').add(new Option(x)));
+  $('#resume').textContent=d.commandes.filter(c=>c.statut==='nouvelle').length+' nouvelle(s) sur '+d.commandes.length+' commande(s)';
   $('#stock').replaceChildren(...d.produits.map(p=>{const s=d.stock.find(x=>x.id===p.id),l=el('label',p.nom+(s&&s.qte<=s.seuil?' (stock faible) ':' ')),i=el('input');Object.assign(i,{type:'number',min:0,value:s?s.qte:''});i.onchange=()=>i.value!==''&&agir({action:'stock',id:p.id,qte:+i.value});l.append(i);return l}));
   $('#cmd').replaceChildren(...d.commandes.map(c=>{const a=el('article'),s=el('select');s.ariaLabel='Statut '+c.ref;d.statuts.forEach(x=>s.add(new Option(x,x,false,x===c.statut)));s.onchange=()=>agir({action:'statut',ref:c.ref,statut:s.value});
-   a.append(el('h3',c.ref+' · '+c.total+' GNF'),el('p',[c.cree,c.nom,c.tel,c.ville].join(' | ')),el('p',JSON.parse(c.lignes).map(l=>l.nom+' x'+l.q).join(', ')),s);return a}));
+   a.append(el('h3',c.ref+' : '+c.total.toLocaleString('fr-FR')+' GNF'),el('p',[c.cree,c.nom,c.tel,c.ville].join(' | ')),el('p',JSON.parse(c.lignes).map(l=>l.nom+' x'+l.q).join(', ')),s,...contacts(c));a.dataset.s=c.statut;a.dataset.q=[c.ref,c.nom,c.tel].join(' ').toLowerCase();return a}));filtrer();
   $('#journal').replaceChildren(...d.journal.map(j=>el('li',j.t+' '+j.action)));
  }catch(e){$('#msg').textContent=e.message}
 }
@@ -14,7 +21,7 @@ $('#login').onsubmit=e=>{e.preventDefault();jeton=$('#jeton').value;charger()};
 
 const telecharger=(nom,txt)=>{const a=el('a');a.href=URL.createObjectURL(new Blob([txt]));a.download=nom;a.click()};
 const lire=async()=>{const r=await fetch('/api/admin?sauvegarde',{headers:{authorization:'Bearer '+jeton}});const d=await r.json();if(!r.ok)throw Error(d.erreur);return d};
-const bouton=(t,f)=>{const b=el('button',t);b.onclick=()=>lire().then(f).catch(e=>$('#msg').textContent=e.message);$('#zone').prepend(b)};
+const bouton=(t,f)=>{const b=el('button',t);b.onclick=()=>lire().then(f).catch(e=>$('#msg').textContent=e.message);$('#export').append(b)};
 const cel=v=>{let s=String(v??'');if(/^[=+\-@]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"'};
 bouton('Exporter en CSV',d=>telecharger('commandes.csv','\ufeff'+[['ref','cree','nom','tel','ville','total','statut'],...d.commandes.map(c=>[c.ref,c.cree,c.nom,c.tel,c.ville,c.total,c.statut])].map(l=>l.map(cel).join(';')).join('\n')));
 bouton('Sauvegarder (JSON)',d=>telecharger('sauvegarde.json',JSON.stringify(d,null,1)));
@@ -33,7 +40,7 @@ async function reglagesUI(){
  const h=el('h2','Restaurer une sauvegarde'),file=champ(h,'',null,'file');file.accept='.json';file.ariaLabel='Fichier de sauvegarde';
  file.onchange=async()=>{if(!file.files[0]||prompt('Les données actuelles seront remplacées (les personnes désabonnées depuis la sauvegarde reviendront dans la liste). Écrivez RESTAURER')!=='RESTAURER')return;
   try{await agir({action:'restaurer',donnees:JSON.parse(await file.files[0].text())})}catch{$('#msg').textContent='Fichier illisible'}};
- $('#regl')?.parentNode.remove();const box=el('div');box.append(el('h2','Produits et promotions'),f,h);$('#zone').append(box);
+ $('#t-produits').replaceChildren(el('h2','Produits et promotions'),f);$('#rest').replaceChildren(h);
 }
 $('#login').addEventListener('submit',()=>reglagesUI().catch(()=>{}));
 
@@ -60,6 +67,6 @@ async function contenuUI(){
  }
  box.append(el('h2','Abonnés newsletter ('+d.abonnes.length+')'));
  for(const a of d.abonnes){const p=el('p',a.email+' '),b=el('button','Retirer');b.onclick=async()=>{await api({action:'desabonner',email:a.email});contenuUI()};p.append(b);box.append(p)}
- $('#contenu')?.remove();$('#zone').append(box);
+ $('#t-contenu').replaceChildren(box);
 }
 $('#login').addEventListener('submit',()=>contenuUI().catch(()=>{}));
