@@ -8,6 +8,6 @@ nav{position:sticky;top:0;background:var(--c);padding:8px 0;display:flex;flex-wr
 a{color:var(--v);display:inline-block;margin-right:12px}[hidden]{display:none!important}#msg{font-weight:600}</style><main><h1>Administration</h1><form id="login"><label>Mot de passe <input id="jeton" type="password" autocomplete="current-password" required></label><button>Entrer</button></form><p id="msg" role="alert"></p><div id="zone" hidden><nav aria-label="Rubriques"><button type="button" data-o="cmd" aria-pressed="true">Commandes</button><button type="button" data-o="stk" aria-pressed="false">Stock</button><button type="button" data-o="produits" aria-pressed="false">Produits</button><button type="button" data-o="contenu" aria-pressed="false">Contenu</button><button type="button" data-o="outils" aria-pressed="false">Sauvegarde</button></nav>
 <section id="t-cmd"><h2>Commandes</h2><p id="resume"></p><label>Rechercher (nom, téléphone, référence) <input id="q" type="search"></label><label>Statut <select id="filtre"><option value="">Tous</option></select></label><div id="cmd"></div></section>
 <section id="t-stk" hidden><h2>Stocks</h2><div id="stock"></div></section>
-<section id="t-produits" hidden></section><section id="t-contenu" hidden></section>
+<section id="t-produits" hidden><div id="ajouts"></div><div id="prix"></div></section><section id="t-contenu" hidden></section>
 <section id="t-outils" hidden><h2>Sauvegarde</h2><div id="export"></div><div id="rest"></div><h2>Journal</h2><ul id="journal"></ul></section>
 </div></main><script src="admin.js"></script></html>

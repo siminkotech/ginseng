@@ -40,7 +40,7 @@ async function reglagesUI(){
  const h=el('h2','Restaurer une sauvegarde'),file=champ(h,'',null,'file');file.accept='.json';file.ariaLabel='Fichier de sauvegarde';
  file.onchange=async()=>{if(!file.files[0]||prompt('Les données actuelles seront remplacées (les personnes désabonnées depuis la sauvegarde reviendront dans la liste). Écrivez RESTAURER')!=='RESTAURER')return;
   try{await agir({action:'restaurer',donnees:JSON.parse(await file.files[0].text())})}catch{$('#msg').textContent='Fichier illisible'}};
- $('#t-produits').replaceChildren(el('h2','Produits et promotions'),f);$('#rest').replaceChildren(h);
+ $('#prix').replaceChildren(el('h2','Produits et promotions'),f);$('#rest').replaceChildren(h);
 }
 $('#login').addEventListener('submit',()=>reglagesUI().catch(()=>{}));
 
@@ -48,14 +48,14 @@ $('#login').addEventListener('submit',()=>reglagesUI().catch(()=>{}));
 const reduire=async f=>{const i=await createImageBitmap(f),k=Math.min(1,1000/Math.max(i.width,i.height)),c=el('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);const [t,data]=c.toDataURL('image/webp',.8).split(',');return(await api({action:'image',type:t.slice(5).split(';')[0],data})).photo};
 const LISTES={produits:['Nouveaux produits',[['nom','Nom'],['categorie','Catégorie'],['prix','Prix GNF','number'],['description','Description','area'],['composition','Composition','area'],['photo','Photo','file']]],articles:['Articles',[['titre','Titre'],['texte','Texte','area'],['photo','Photo','file']]],faq:['FAQ',[['q','Question'],['r','Réponse','area']]],codes:['Codes promo',[['code','Code'],['pct','Remise %','number'],['fin','Fin','date']]]};
 async function contenuUI(){
- const d=await api(),C=d.reglages.contenu,box=el('div');box.id='contenu';
+ const d=await api(),C=d.reglages.contenu,box=el('div'),ajouts=el('div');box.id='contenu';
  const envoyer=async()=>{try{await api({action:'contenu',contenu:C});await contenuUI();await charger();$('#msg').textContent='Enregistré.'}catch(e){$('#msg').textContent=e.message}};
  for(const [k,[titre,champs]] of Object.entries(LISTES)){
   const f=el('form'),I={},ok=el('button','Ajouter'),annuler=el('button','Annuler');let ancien=null;annuler.type='button';annuler.hidden=true;
-  annuler.onclick=()=>{ancien=null;f.reset();ok.textContent='Ajouter';annuler.hidden=true};f.id='f-'+k;box.append(el('h2',titre));
+  annuler.onclick=()=>{ancien=null;f.reset();ok.textContent='Ajouter';annuler.hidden=true};f.id='f-'+k;const cible=k==='produits'?ajouts:box;cible.append(el('h2',titre));
   for(const x of C[k]){const p=el('p',(x.nom||x.titre||x.q||x.code)+' '),b=el('button','Supprimer');b.type='button';b.onclick=()=>{if(confirm('Supprimer ?')){C[k].splice(C[k].indexOf(x),1);envoyer()}};const m=el('button','Modifier'),nom=x.nom||x.titre||x.q||x.code;m.type='button';m.ariaLabel='Modifier '+nom;b.ariaLabel='Supprimer '+nom;
    m.onclick=()=>{ancien=x;for(const [n,,type] of champs)if(type!=='file')I[n].value=x[n]??'';else I[n].value='';ok.textContent='Enregistrer les changements';annuler.hidden=false;I[champs[0][0]].focus()};
-   p.append(m,b);box.append(p)}
+   p.append(m,b);cible.append(p)}
   for(const [n,t,type] of champs){I[n]=champ(f,t,'',type);if(type==='file')I[n].accept='image/*';else if(n!=='fin'&&n!=='composition')I[n].required=true;if(n==='pct'){I[n].min=1;I[n].max=90}if(n==='prix')I[n].min=1}
   f.append(ok,annuler);
   f.onsubmit=async e=>{e.preventDefault();const o={};
@@ -63,10 +63,10 @@ async function contenuUI(){
    if(k==='produits'){o.id=ancien?.id||'p-'+Date.now().toString(36);
     if(d.produits.some(p=>p.id!==o.id&&p.nom===o.nom.trim())){$('#msg').textContent='Ce nom de produit existe déjà.';return}}
    if(ancien)C[k][C[k].indexOf(ancien)]=o;else C[k].push(o);envoyer()};
-  box.append(f);
+  cible.append(f);
  }
  box.append(el('h2','Abonnés newsletter ('+d.abonnes.length+')'));
  for(const a of d.abonnes){const p=el('p',a.email+' '),b=el('button','Retirer');b.onclick=async()=>{await api({action:'desabonner',email:a.email});contenuUI()};p.append(b);box.append(p)}
- $('#t-contenu').replaceChildren(box);
+ $('#t-contenu').replaceChildren(box);$('#ajouts').replaceChildren(ajouts);
 }
 $('#login').addEventListener('submit',()=>contenuUI().catch(()=>{}));
