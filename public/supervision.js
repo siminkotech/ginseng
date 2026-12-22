@@ -18,3 +18,33 @@ const boost=document.createElement('div');boost.id='boost';
 boost.innerHTML='<h3>Booster / Sponsoriser</h3><div class="reseaux">'+R.map(([n,c,u,i])=>`<a style="--c1:${c}" href="${u}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true">${i}</svg>${n}</a>`).join('')+'</div><p>Ces boutons ouvrent le réseau. Le budget et le paiement de la publicité se règlent sur sa plateforme.</p>';
 bord.append(boost);
 })();
+
+// Accueil en blocs et diagrammes
+(()=>{
+const q=s=>document.querySelector(s),zone=q('#zone'),nav=zone?.querySelector('nav');if(!nav)return;
+const n=(t,x='',c='')=>{const e=document.createElement(t);e.textContent=x;e.className=c;return e};
+const T=[['bord','📊 Statistiques','Ventes et diagrammes'],['cmd','🧾 Commandes','Suivi et statuts'],['stk','📦 Stock','Quantités et ruptures'],['clients','👥 Clients','Historique et contacts'],['produits','🍵 Produits','Prix, photos, promotions'],['contenu','🖥️ Contenu','Textes, pages et apparence'],['boost','🚀 Booster','Réseaux sociaux'],['outils','🔐 Sécurité','Mot de passe, sauvegarde, journal']];
+const tuiles=n('div');tuiles.id='tuiles';nav.after(tuiles);
+const accueil=()=>{for(const s of zone.querySelectorAll(':scope>section'))s.hidden=true;nav.hidden=true;tuiles.hidden=false};
+const ouvrir=o=>{tuiles.hidden=true;nav.hidden=false;nav.querySelector(`[data-o="${o==='boost'?'bord':o}"]`).click();(o==='boost'?q('#boost'):nav).scrollIntoView({behavior:'smooth'})};
+for(const [o,t,d] of T){const b=n('button');b.type='button';const v=n('b','›');v.id='n-'+o;b.append(n('strong',t),v,n('small',d));b.onclick=()=>ouvrir(o);tuiles.append(b)}
+const retour=n('button','← Supervision','retour');retour.type='button';retour.onclick=accueil;nav.prepend(retour);
+const stats=n('div');stats.id='stats';q('#kpi').after(stats);
+const bloc=(titre,lignes,couleur)=>{const a=n('article');a.append(n('h3',titre));const max=Math.max(1,...lignes.map(l=>l[1]));
+ for(const [nom,v] of lignes){const l=n('div','','ligne'),i=n('i');i.style.width=v/max*100+'%';if(couleur)i.style.setProperty('--c',couleur);l.append(n('span',nom),i,n('b',v.toLocaleString('fr-FR')));a.append(l)}
+ if(!lignes.length)a.append(n('p','Aucune donnée pour le moment.'));return a};
+const COUL=['#22d3ee','#a78bfa','#f5bd20','#fb923c','#60a5fa','#00e5a0','#ff4d5e'];
+const dessiner=d=>{const C=d.commandes,total=C.length;
+ const S=d.statuts.map((s,i)=>[s,C.filter(c=>c.statut===s).length,COUL[i]]);let a=0;
+ const anneau=n('article'),rond=n('div','','donut');rond.style.background=total?'conic-gradient('+S.map(([,v,c])=>`${c} ${a/total*360}deg ${(a+=v)/total*360}deg`).join(',')+')':'#123';
+ rond.append(n('span',total));anneau.append(n('h3','Statut des commandes'),rond);
+ for(const [s,v,c] of S)if(v){const p=n('div','● '+s+' : '+v);p.style.color=c;anneau.append(p)}
+ const jours=[...Array(7)].map((_,i)=>{const j=new Date(Date.now()-(6-i)*864e5).toISOString().slice(0,10);return[j.slice(8)+'/'+j.slice(5,7),C.filter(c=>c.cree.startsWith(j)).length]});
+ const top={};for(const c of C)if(c.statut!=='annulée')for(const l of JSON.parse(c.lignes))top[l.nom]=(top[l.nom]||0)+l.q;
+ stats.replaceChildren(anneau,bloc('Commandes sur 7 jours',jours,'#22d3ee'),bloc('Produits les plus demandés',Object.entries(top).sort((x,y)=>y[1]-x[1]).slice(0,6),'#f5bd20'),
+  bloc('Visites par source',Object.entries(d.visites||{}),'#a78bfa'),bloc('Niveau des stocks',d.stock.slice(0,10).map(s=>[d.articles.find(p=>p.id===s.id)?.nom||s.id,s.qte])));
+ const N={bord:C.filter(c=>['confirmée','en préparation','expédiée','livrée'].includes(c.statut)).reduce((s,c)=>s+c.total,0).toLocaleString('fr-FR')+' GNF',cmd:total,stk:d.stock.filter(s=>s.qte<=s.seuil).length+' alerte(s)',clients:new Set(C.map(c=>c.tel)).size,produits:d.produits.length};
+ for(const [k,v] of Object.entries(N))q('#n-'+k).textContent=v};
+const origine=window.tableau;let ouvert=false;
+window.tableau=d=>{origine(d);dessiner(d);if(!ouvert){ouvert=true;accueil()}};
+})();
