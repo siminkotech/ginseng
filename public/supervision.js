@@ -67,3 +67,16 @@ addEventListener('resize',ajuster);
 const origine=window.tableau;window.tableau=d=>{origine(d);setTimeout(ajuster,50)};
 setInterval(()=>{const b=q('#t-bord');if(!document.hidden&&b&&!q('#zone').hidden&&!b.hidden&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName))charger()},60000);
 })();
+
+// Salle de contrôle animée : un agent patrouille, un opérateur observe
+(()=>{
+const g=document.querySelector('#gauche')||null;
+const creer=()=>{const z=document.querySelector('#gauche');if(!z||document.querySelector('#salle'))return;
+const d=document.createElement('div');d.id='salle';d.setAttribute('aria-hidden','true');
+d.innerHTML=`<p id="bulle"></p>
+<div class="agent"><svg viewBox="0 0 60 110"><circle class="peau" cx="30" cy="18" r="12"/><path class="casque" d="M16 17a14 14 0 0 1 28 0M44 17v7h-9"/><path class="bras b1" d="M30 36L20 62"/><path class="jambe j1" d="M30 68L24 104"/><path class="jambe j2" d="M30 68L36 104"/><path class="torse" d="M30 34v36"/><path class="bras b2" d="M30 36L42 60"/><rect class="tablette" x="37" y="54" width="14" height="10" rx="2"/></svg></div>
+<svg class="poste" viewBox="0 0 170 110"><rect class="ecr" x="78" y="12" width="40" height="30" rx="3"/><rect class="ecr e2" x="123" y="22" width="40" height="30" rx="3"/><path class="trace" d="M82 32h7l4-12 6 18 5-10h10M127 44v-8m8 8v-15m8 15v-11m8 11V30"/><path class="meuble" d="M62 66h106M150 66v38M30 40v46h30M45 86v18M33 104h24"/><circle class="peau tete" cx="42" cy="30" r="11"/><path class="torse" d="M42 44L40 82h30v22M46 52l16 14h14"/></svg>`;
+z.append(d);
+const dire=()=>d.querySelector('#bulle').textContent=(document.querySelector('#alertes')?.textContent||'')+' · Je surveille la boutique';dire();setInterval(dire,3000)};
+const origine=window.tableau;window.tableau=x=>{origine(x);creer();dispatchEvent(new Event('resize'))};
+})();
