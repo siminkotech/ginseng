@@ -27,7 +27,7 @@ async function gestionUI(){
  const q=id=>d.stock.find(x=>x.id===id),nom=id=>d.articles.find(x=>x.id===id)?.nom||id;
  const alertes=d.articles.filter(p=>q(p.id)&&q(p.id).qte<=q(p.id).seuil);
  z.append(el('h2','Alertes de stock ('+alertes.length+')'),...alertes.map(p=>el('p',(q(p.id).qte?'Stock faible : ':'Rupture : ')+p.nom+' ('+q(p.id).qte+')')),el('h3','Seuils d’alerte'));
- for(const p of d.articles.filter(p=>q(p.id))){const i=champ(z,p.nom,String(q(p.id).seuil),'number');i.min=0;i.onchange=async()=>{try{await api({action:'seuil',id:p.id,seuil:+i.value});await gestionUI()}catch(e){$('#msg').textContent=e.message}}}
+ for(const p of d.articles.filter(p=>q(p.id))){const i=champ(z,p.nom,String(q(p.id).seuil),'number');i.min=0;i.onchange=async()=>{try{await api({action:'seuil',id:p.id,seuil:+i.value});await gestionUI();$('#msg').textContent='✓ Enregistré'}catch(e){$('#msg').textContent=e.message}}}
  const ul=el('ul');ul.append(...d.mouvements.map(m=>el('li',[m.t,nom(m.id),(m.delta>0?'+':'')+m.delta,m.motif].join(' | '))));
  z.append(el('h2','Mouvements de stock'),ul);
 }

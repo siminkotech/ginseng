@@ -64,5 +64,5 @@ addEventListener('resize',ajuster);nav.addEventListener('click',()=>setTimeout(a
 let vu='';const origine=window.tableau;window.tableau=async d=>{origine(d);D=d;if(!pret)installer();
  try{cat=(await(await fetch('/catalog.json')).json()).items}catch{}
  const e=JSON.stringify([d.commandes,d.stock,d.abonnes,d.visites,cat]);if(e!==vu){vu=e;dessiner()}ajuster()};
-setInterval(()=>{if(pret&&!document.hidden&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName))charger()},20000);
+setInterval(()=>{if(pret&&!document.hidden&&!document.querySelector('#t-cmd .enr.modifie')&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName))charger()},20000);
 })();

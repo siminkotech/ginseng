@@ -3,7 +3,7 @@ let jeton='';
 const canal=window.BroadcastChannel&&new BroadcastChannel('ginseng');
 // Message toujours visible : vert si enregistré, rouge en cas d'erreur
 {const m=$('#msg');let t;m.style.cssText='position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:9999;margin:0;padding:14px 22px;border-radius:12px;color:#fff;font-weight:700;max-width:90vw;box-shadow:0 6px 24px #0005;display:none';
-new MutationObserver(()=>{clearTimeout(t);const v=m.textContent,ok=/enregistr|envoy/i.test(v)&&!/impossible|pas pu/i.test(v);m.style.display=v?'block':'none';m.style.background=ok?'#15803d':/…$/.test(v)?'#475569':'#b91c1c';if(v&&ok)t=setTimeout(()=>m.textContent='',5000)}).observe(m,{childList:true})}
+new MutationObserver(()=>{clearTimeout(t);const v=m.textContent,ok=/enregistr|envoy/i.test(v)&&!/impossible|pas pu|…$/i.test(v);m.style.display=v?'block':'none';m.style.background=ok?'#15803d':/…$/.test(v)?'#475569':'#b91c1c';if(v&&ok)t=setTimeout(()=>m.textContent='',2000)}).observe(m,{childList:true})}
 const api=async body=>{const r=await fetch('/api/admin',{method:body?'POST':'GET',headers:{authorization:'Bearer '+jeton},body:body&&JSON.stringify(body)});const d=await r.json();if(!r.ok)throw Error(d.erreur);if(body)canal?.postMessage(1);return d};
 const agir=async b=>{try{await api(b);await charger();$('#msg').textContent='✓ Enregistré'}catch(e){$('#msg').textContent=e.message}};
 const lien=(t,href)=>Object.assign(el('a',t),{href,target:'_blank',rel:'noopener'});

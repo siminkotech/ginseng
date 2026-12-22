@@ -1,0 +1,18 @@
+/* Champs de l'administration : style moderne */
+body #zone fieldset,body #login,body #creer{border:1px solid #e3ddcd;border-radius:18px;padding:20px;background:#fff;color:#17251E;box-shadow:0 8px 24px #0a2d1c12}
+body #zone legend{font-weight:700;color:#0A2D1C;background:#efe8d4;border-radius:99px;padding:5px 14px}
+body :is(#zone,#login,#creer) label:not(.po){font-weight:600;font-size:.92rem;margin:12px 0}
+body :is(#zone,#login,#creer) :is(input:not([type=checkbox],[type=file],[type=color]),select,textarea){min-height:48px;padding:12px 14px;border:1.5px solid #d8d2c0;border-radius:12px;background:#fbfaf6;color:#17251E;font-weight:400;font-size:1rem;transition:border-color .2s,box-shadow .2s,background .2s}
+body :is(#zone,#login,#creer) textarea{min-height:110px;resize:vertical}
+body :is(#zone,#login,#creer) :is(input,select,textarea):hover{border-color:#C6A15B}
+body :is(#zone,#login,#creer) :is(input,select,textarea):focus{outline:0;border-color:#15803d;background:#fff;box-shadow:0 0 0 4px #15803d26}
+/* Cases à cocher en interrupteurs */
+body #zone input[type=checkbox]{appearance:none;width:46px;height:26px;margin:0 10px 0 0;padding:0;vertical-align:middle;border:0;border-radius:99px;cursor:pointer;background:radial-gradient(circle at 13px 13px,#fff 10px,transparent 11px),#b9bfb9;transition:background .2s}
+body #zone input[type=checkbox]:checked{background:radial-gradient(circle at 33px 13px,#fff 10px,transparent 11px),#15803d}
+body #zone input[type=file]{width:100%;padding:12px;border:2px dashed #C6A15B;border-radius:12px;background:#fbfaf6;color:#17251E;cursor:pointer}
+body #zone input[type=file]::file-selector-button{font:inherit;border:0;border-radius:8px;padding:8px 14px;margin-right:12px;background:#0A2D1C;color:#fff;cursor:pointer}
+body #zone input[type=color]{width:72px;height:44px;padding:4px;border:1.5px solid #d8d2c0;border-radius:12px;cursor:pointer}
+body #zone details{background:#fff;color:#17251E;border:1px solid #e3ddcd;border-radius:14px;padding:4px 16px;margin:10px 0}
+body #zone details[open]{padding-bottom:16px;box-shadow:0 8px 24px #0a2d1c14}
+body #zone summary{cursor:pointer;font-weight:700;padding:12px 0}
+body :is(#zone,#login,#creer) button{border-radius:12px;min-height:44px;font-weight:600}
