@@ -10,7 +10,7 @@ export async function base(env){
 }
 const lire=async(env,k,d)=>{const r=await env.DB.prepare('SELECT v FROM reglages WHERE k=?').bind(k).first();// L'ancien numéro encore enregistré dans la base est remplacé par le nouveau
  return r?JSON.parse(r.v.replace(/610([ .-]?)64([ .-]?)09([ .-]?)82/g,'661$166$274$388')):d};
-export const VIDE={produits:[],articles:[],faq:[],codes:[],livraisons:[],galeries:{},options:{},categories:[],site:{},temoignages:[],campagnes:[],retires:[]};
+export const VIDE={produits:[],articles:[],faq:[],codes:[],livraisons:[],galeries:{},options:{},categories:[],site:{},temoignages:[],campagnes:[],retires:[],pages:[]};
 const echap=s=>String(s??'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 export const vignettes=p=>p.photos.length>1?`<div class="vignettes" style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:8px">${p.photos.map((s,i)=>`<button type="button" aria-pressed="${!i}" aria-label="Photo ${i+1}" style="padding:2px;cursor:pointer"><img src="${echap(s)}" alt="" style="width:56px;height:56px;object-fit:contain;display:block"></button>`).join('')}</div><script src="galerie.js" defer></script>`:'';
 export async function reglages(env){

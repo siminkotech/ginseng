@@ -22,12 +22,13 @@ const version={async onRequestGet({env}){
  return Response.json({v:btoa(String.fromCharCode(...new Uint8Array(h)))},{headers:{'cache-control':'no-store'}});
 }};
 
+import * as libre from './routes/page.js';
 const ROUTES={'/api/message':message,'/api/version':version,'/catalog.json':catalogue,'/produit':fiche,'/robots.txt':robots,'/sitemap.xml':sitemap,'/api/admin':admin,'/api/compte':compte,'/api/assistant':assistant,'/api/code':code,'/api/newsletter':newsletter,'/api/orders':orders,'/api/visite':visite,'/demande':demande};
 
 export default{
  fetch(request,env){
-  const {pathname}=new URL(request.url),img=pathname.match(/^\/img\/([^/]+)$/);
-  const route=img?image:ROUTES[pathname],params=img?{id:img[1]}:{};
+  const {pathname}=new URL(request.url),img=pathname.match(/^\/img\/([^/]+)$/),pg=pathname.match(/^\/p-([a-z0-9-]+)$/);
+  const route=img?image:pg?libre:ROUTES[pathname],params=img?{id:img[1]}:pg?{id:pg[1]}:{};
   const next=async()=>{
    const m=request.method==='HEAD'?'GET':request.method;
    const f=route&&(route.onRequest||route['onRequest'+m[0]+m.slice(1).toLowerCase()]);

@@ -1,3 +1,7 @@
+# GINSENG v10 (24/12/2026)
+- Admin > Paramètres : modifier la page À propos, ajouter / modifier / supprimer des pages (menu, photo). Les pages créées apparaissent aussi dans l’éditeur de textes, images et liens.
+- Testé en local (API, puis navigateur : ajout et suppression d’une page dans Paramètres). Site en ligne et téléphone non testés. Base non modifiée.
+
 # GINSENG v9 (24/12/2026)
 - Accueil : 10 emplacements « Nos articles » (remplis par les articles ajoutés dans l’admin), bloc À propos, bloc Contact avec formulaire.
 - Nouvelle page À propos (menu), texte à compléter dans Admin > Paramètres. Base non modifiée.

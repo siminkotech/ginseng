@@ -51,6 +51,8 @@ export async function onRequest({request,next,env}){
   if(p.variantes.length)h.on(a+' .ac',{element(e){e.append(boutonsVariantes(p),{html:true})}});
   for(const c of ['composition','preparation'])if(p[c])h.on(`[data-champ="${c}-${p.id}"]`,{element(e){e.setInnerContent(p[c])}});
  }
+ const menu=(C.pages||[]).filter(p=>p.menu).map(p=>`<li><a href="p-${p.slug}">${x(p.titre)}</a></li>`).join('');
+ if(menu)h.on('nav ul',{element(e){e.append(menu,{html:true})}});
  if(C.livraisons?.length)h.on('#ville',{element(e){e.setInnerContent(C.livraisons.map((z,i)=>`<option value="${i}" data-fee="${z.frais}" data-free="${z.gratuit}" data-delai="${x(z.delai)}" data-gn="1">${x(z.zone)}</option>`).join(''),{html:true})}});
  const page=h.transform(res),sortie=new Response(personnaliser(await page.text(),{...r.contenu?.site,temoignages:r.contenu?.temoignages},u.pathname),page);
  sortie.headers.delete('content-length');
