@@ -23,7 +23,12 @@ export async function onRequest({request,next,env}){
  const carte=p=>`<article class="pc" data-id="${p.id}" data-col="${x(p.categorie)}" data-price="${p.prix}"><div class="pi"><img src="${x(p.photo||'assets/logo.webp')}" alt="${x(p.nom)}"></div><div class="pb"><span class="k">${x(p.categorie)}</span><h3><a href="produit?id=${p.id}">${x(p.nom)}</a></h3><p>${x(p.description)}</p><div class="price">${f(p.prix)} GNF</div><div class="ac"><button class="btn b-line sm" type="button" data-act="add" data-id="${p.id}"${p.dispo?'':' disabled'}>${p.dispo?'Ajouter au panier':'Indisponible'}</button>${boutonsVariantes(p)}</div></div></article>`;
  const badge='<small style="position:absolute;top:8px;left:8px;background:#f2c14e;color:#1d2b1f;padding:2px 8px;border-radius:9px">★ Mis en avant</small>';
  const enAvant=p=>p.vedette?carte(p).replace('<div class="pi">','<div class="pi" style="position:relative">'+badge):carte(p);
- if(!u.pathname.startsWith('/produit'))h.on('.pgrid',{element(e){const A=P.filter(p=>p.ajout&&p.actif);e.prepend(A.filter(p=>p.vedette).map(enAvant).join(''),{html:true});e.append(A.filter(p=>!p.vedette).map(carte).join(''),{html:true})}});
+ // Accueil : 10 emplacements, remplis par les articles ajoutés dans l'administration (mis en avant d'abord)
+ const accueil=['/','/index','/index.html'].includes(u.pathname);
+ if(!u.pathname.startsWith('/produit'))h.on('.pgrid',{element(e){const A=P.filter(p=>p.ajout&&p.actif),T=[...A.filter(p=>p.vedette).map(enAvant),...A.filter(p=>!p.vedette).map(carte)];
+  if(!accueil)return e.append(T.join(''),{html:true});
+  const vide='<article class="pc"><div class="pi"><img src="assets/logo.webp" alt=""></div><div class="pb"><h3>Article à venir</h3></div></article>';
+  e.append(T.slice(0,10).join('')+vide.repeat(Math.max(0,10-T.length)),{html:true})}});
  h.on('[data-liste="articles"]',{element(e){e.append(C.articles.map(a=>`<article>${a.photo?`<img src="${x(a.photo)}" alt="${x(a.titre)}" style="width:100%">`:''}<h2>${x(a.titre)}</h2><p>${x(a.texte)}</p></article>`).join(''),{html:true})}})
   .on('[data-liste="faq"]',{element(e){e.append(C.faq.map(q=>`<details style="padding:14px 0"><summary>${x(q.q)}</summary><p>${x(q.r)}</p></details>`).join(''),{html:true})}});
  // Une vraie fiche activée remplace la carte « sur demande »

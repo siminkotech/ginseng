@@ -1,3 +1,8 @@
+# GINSENG v9 (24/12/2026)
+- Accueil : 10 emplacements « Nos articles » (remplis par les articles ajoutés dans l’admin), bloc À propos, bloc Contact avec formulaire.
+- Nouvelle page À propos (menu), texte à compléter dans Admin > Paramètres. Base non modifiée.
+- Testé en local ; non vérifié à l’écran ni en ligne.
+
 # GINSENG v8 (24/12/2026)
 - Retirés : entrées « Nos thés », « Le ginseng », Collections, Comparer ; les deux sections de l’accueil et les deux pages. La base de données n’est pas touchée.
 - Les produits ajoutés s’affichent dans « La boutique », plus sur l’accueil.
