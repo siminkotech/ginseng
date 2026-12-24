@@ -28,7 +28,9 @@ export async function onRequest({request,next,env}){
   .on('[data-liste="faq"]',{element(e){e.append(C.faq.map(q=>`<details style="padding:14px 0"><summary>${x(q.q)}</summary><p>${x(q.r)}</p></details>`).join(''),{html:true})}});
  if(u.pathname.startsWith('/comparateur'))h.on('main table',{element(e){e.append(P.filter(p=>p.ajout&&p.actif).map(p=>`<tr><th><a href="produit?id=${p.id}">${x(p.nom)}</a></th><td>${x(p.categorie)}</td><td>${f(p.prix)} GNF</td><td>${x(p.composition||'À compléter')}</td></tr>`).join(''),{html:true})}});
  // Une vraie fiche activée remplace la carte « sur demande »
- for(const p of P)if(p.ajout&&p.actif)h.on(`article[data-vitrine="${p.id}"]`,{element(e){e.remove()}});
+ // Cartes retirées dans l'admin : supprimées, ou fiche avec prix décochée
+ const caches=new Set([...(C.retires||[]),...P.filter(p=>p.ajout&&(p.actif||p.normal>0)).map(p=>p.id)]);
+ for(const id of caches)h.on(`article[data-vitrine="${id}"]`,{element(e){e.remove()}});
  for(const p of P){if(p.ajout)continue;
   const l=`[data-compare="${p.id}"]`;
   if(!p.actif){h.on(l,{element(e){e.remove()}}).on(`article.pc[data-id="${p.id}"]`,{element(e){e.remove()}});continue}
@@ -46,7 +48,7 @@ export async function onRequest({request,next,env}){
   for(const c of ['composition','preparation'])if(p[c])h.on(`[data-champ="${c}-${p.id}"]`,{element(e){e.setInnerContent(p[c])}});
  }
  if(C.livraisons?.length)h.on('#ville',{element(e){e.setInnerContent(C.livraisons.map((z,i)=>`<option value="${i}" data-fee="${z.frais}" data-free="${z.gratuit}" data-delai="${x(z.delai)}" data-gn="1">${x(z.zone)}</option>`).join(''),{html:true})}});
- const page=h.transform(res),sortie=new Response(personnaliser(await page.text(),{...r.contenu?.site,temoignages:r.contenu?.temoignages,apercu:u.searchParams.has('apercu')},u.pathname),page);
+ const page=h.transform(res),sortie=new Response(personnaliser(await page.text(),{...r.contenu?.site,temoignages:r.contenu?.temoignages},u.pathname),page);
  sortie.headers.delete('content-length');
  sortie.headers.delete('etag');sortie.headers.set('cache-control','no-cache');
  return sortie;

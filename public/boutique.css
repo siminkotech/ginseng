@@ -19,3 +19,5 @@
 @media(prefers-reduced-motion:reduce){.bq .pc{transition:none}}
 .bq .pgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-width:1000px){.bq .pgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.pgrid:empty::after{content:'Nos produits arrivent bientôt.';grid-column:1/-1;text-align:center;padding:32px 0}

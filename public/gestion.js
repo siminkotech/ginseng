@@ -7,8 +7,6 @@ async function gestionUI(){
  z.replaceChildren(el('h2','Catégories (une par ligne)'));
  const cats=champ(z,'Catégories',C.categories.join('\n'),'area');
  z.append(bouton('Enregistrer les catégories',()=>envoyer(c=>c.categories=cats.value.split('\n'))),el('h2','Options des produits'));
- const FICHES=[['p-coffret','Coffret GINSENG','Coffrets','coffret'],['p-pochette','Pochette de thé GINSENG','Pochettes','sachet-noir'],['p-tasse','Tasse GINSENG','Accessoires','tasse-marque'],['p-cinq','Thé cinq trésors','Infusions','five'],['p-mure','Mûre, goji et chrysanthème','Infusions','mure'],['p-plantes','Tisane de plantes au ginseng','Infusions','plantes'],['p-goji','Thé aux baies de goji','Infusions','goji'],['p-fin','Ginseng Fine Treasure','Infusions','fin'],['p-blanc','Cinq trésors, sachet blanc','Infusions','blanc'],['p-dattes','Goji noir, mûre et dattes','Infusions','dattes']].filter(x=>!d.produits.some(p=>p.id===x[0]||p.nom===x[1]));
- if(FICHES.length)z.append(bouton('Créer les '+FICHES.length+' fiches brouillons (masquées, prix à saisir)',()=>envoyer(c=>{for(const [id,nom,categorie,img] of FICHES){c.produits.push({id,nom,categorie,prix:0,description:'',composition:'',photo:''});c.galeries[id]=['assets/galerie/'+img+'.webp'];c.options[id]={actif:false}}})));
  for(const p of d.produits){
   const o=C.options[p.id]||{},det=el('details'),I={},l=el('label','Catégorie '),s=el('select');
   det.append(el('summary',p.nom+(p.actif?'':' (désactivé)')+(p.vedette?' ★':'')));
@@ -23,6 +21,8 @@ async function gestionUI(){
    let nom=p.nom+' (copie)',n=2;while(d.produits.some(x=>x.nom===nom))nom=p.nom+' (copie '+n++ +')';
    c.produits.push({...(src||{categorie:o.categorie||'',description:p.description||'',composition:p.composition||'',photo:''}),id,nom,prix:p.normal});
    if(c.galeries[p.id])c.galeries[id]=[...c.galeries[p.id]];c.options[id]={actif:false,categorie:o.categorie||''}})));
+  det.append(bouton(p.ajout?'Supprimer':'Retirer du site',async()=>{if(!confirm((p.ajout?'Supprimer ':'Retirer du site ')+p.nom+' ?'))return;
+   await envoyer(c=>{if(p.ajout){c.produits=c.produits.filter(x=>x.id!==p.id);c.retires=[...c.retires,p.id]}else c.options[p.id]={...c.options[p.id],actif:false}})}));
   z.append(det)}
  const q=id=>d.stock.find(x=>x.id===id),nom=id=>d.articles.find(x=>x.id===id)?.nom||id;
  const alertes=d.articles.filter(p=>q(p.id)&&q(p.id).qte<=q(p.id).seuil);

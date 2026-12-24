@@ -9,7 +9,7 @@ const filtrer=(refaire)=>{const q=net($('#bq').value.trim()),sens=+$('#btri').va
   const texte=net(['.k','h3','.pb p'].map(s=>c.querySelector(s)?.textContent||'').join(' '));
   c.hidden=!((!t.length||t.includes(c.dataset.col))&&prix(c)<=+curseur.value&&texte.includes(q)&&!($('#bstock').checked&&c.querySelector('[data-act="add"]')?.disabled));
   if(!c.hidden)n++;if(refaire)grille.append(c)}
- $('#bnb').textContent=n?n+(n>1?' produits':' produit'):'Aucun produit trouvé. Réinitialisez les filtres.'};
+ $('#bnb').textContent=n?n+(n>1?' produits':' produit'):cartes.length?'Aucun produit trouvé. Réinitialisez les filtres.':''};
 for(const v of new Set(cartes.map(c=>c.dataset.col).filter(Boolean))){
  const l=document.createElement('label'),i=Object.assign(document.createElement('input'),{type:'checkbox',value:v}),b=document.createElement('b');
  l.className='chk';b.textContent=cartes.filter(c=>c.dataset.col===v).length;l.append(i,' '+v,b);$('#bcat').append(l)}

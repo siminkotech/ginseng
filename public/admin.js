@@ -1,5 +1,5 @@
 const $=s=>document.querySelector(s),el=(t,x='')=>Object.assign(document.createElement(t),{textContent:x});
-let jeton='';
+let jeton='',premierMdp='';
 const canal=window.BroadcastChannel&&new BroadcastChannel('ginseng');
 // Message toujours visible : vert si enregistré, rouge en cas d'erreur
 {const m=$('#msg');let t;m.style.cssText='position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:9999;margin:0;padding:14px 22px;border-radius:12px;color:#fff;font-weight:700;max-width:90vw;box-shadow:0 6px 24px #0005;display:none';
@@ -24,8 +24,13 @@ async function charger(){
 const compteApi=async body=>{const r=await fetch('/api/compte',{method:'POST',headers:{authorization:'Bearer '+jeton},body:JSON.stringify(body)});const d=await r.json();if(!r.ok)throw Error(d.erreur);return d};
 const dire=t=>$('#msg').textContent=t;
 $('#login').onsubmit=async e=>{e.preventDefault();const v=$('#jeton').value;
- try{jeton=(await compteApi({action:'connexion',mdp:v})).jeton}catch(err){if(err.message.startsWith('trop'))return dire(err.message);jeton=v}
- $('#jeton').value='';await charger();if($('#zone').hidden)return;$('#creer').hidden=true;reglagesUI().catch(()=>{});contenuUI().catch(()=>{});parametresUI().catch(e=>$('#msg').textContent=e.message)};
+ let d;try{d=await compteApi({action:'connexion',mdp:v})}catch(err){return dire(err.message)}
+ jeton=d.jeton;$('#jeton').value='';
+ if(d.changer){premierMdp=v;$('#login').hidden=$('#creer').hidden=true;$('#premier').hidden=false;return dire('')}
+ await ouvrir()};
+async function ouvrir(){await charger();if($('#zone').hidden)return;$('#creer').hidden=true;reglagesUI().catch(()=>{});contenuUI().catch(()=>{});parametresUI().catch(e=>$('#msg').textContent=e.message)};
+$('#premier').onsubmit=async e=>{e.preventDefault();const n=$('#p1').value;if(n!==$('#p2').value)return dire('Les deux mots de passe sont différents.');
+ try{await compteApi({action:'changer',ancien:premierMdp,mdp:n});jeton=(await compteApi({action:'connexion',mdp:n})).jeton;premierMdp='';e.target.reset();e.target.hidden=true;await ouvrir()}catch(err){dire(err.message)}};
 $('#creer form').onsubmit=async e=>{e.preventDefault();if($('#n1').value!==$('#n2').value)return dire('Les deux mots de passe sont différents.');
  try{await compteApi({action:'creer',cle:$('#cle').value,mdp:$('#n1').value});e.target.reset();$('#creer').open=false;dire('Compte enregistré. Connectez-vous avec votre mot de passe.')}catch(err){dire(err.message)}};
 $('#changer').onsubmit=async e=>{e.preventDefault();
@@ -65,7 +70,11 @@ async function contenuUI(){
  for(const [k,[titre,champs]] of Object.entries(LISTES)){
   const f=el('form'),I={},ok=el('button','Ajouter'),annuler=el('button','Annuler');let ancien=null;annuler.type='button';annuler.hidden=true;
   annuler.onclick=()=>{ancien=null;f.reset();ok.textContent='Ajouter';annuler.hidden=true};f.id='f-'+k;const cible=k==='produits'?ajouts:el('div');if(k!=='produits'){cible.id='l-'+k;box.append(cible)}cible.append(el('h2',titre));
-  for(const x of C[k]){const p=el('p',(x.nom||x.titre||x.q||x.code||x.zone)+' '),b=el('button','Supprimer');b.type='button';b.onclick=()=>{if(confirm('Supprimer ?')){C[k].splice(C[k].indexOf(x),1);envoyer()}};const m=el('button','Modifier'),nom=x.nom||x.titre||x.q||x.code||x.zone;m.type='button';m.ariaLabel='Modifier '+nom;b.ariaLabel='Supprimer '+nom;
+  for(const x of C[k]){const p=el('p',(x.nom||x.titre||x.q||x.code||x.zone)+' '),b=el('button','Supprimer');b.type='button';b.onclick=async()=>{if(!confirm('Supprimer ?'))return;try{
+    // On repart des données du serveur pour ne pas annuler une modification récente
+    const C2=(await api()).reglages.contenu,i=C2[k].findIndex(y=>k==='produits'?y.id===x.id:JSON.stringify(y)===JSON.stringify(x));
+    if(i>=0)C2[k].splice(i,1);if(k==='produits')C2.retires=[...C2.retires,x.id];
+    await api({action:'contenu',contenu:C2});await contenuUI();await charger();$('#msg').textContent='Supprimé.'}catch(e){$('#msg').textContent=e.message}};const m=el('button','Modifier'),nom=x.nom||x.titre||x.q||x.code||x.zone;m.type='button';m.ariaLabel='Modifier '+nom;b.ariaLabel='Supprimer '+nom;
    m.onclick=()=>{ancien=x;for(const [n,,type] of champs)if(type!=='file')I[n].value=x[n]??'';else I[n].value='';ok.textContent='Enregistrer les changements';annuler.hidden=false;I[champs[0][0]].focus()};
    p.append(m,b);cible.append(p)}
   for(const [n,t,type] of champs){I[n]=champ(f,t,'',type);if(type==='file')I[n].accept='image/*';else if(n!=='fin'&&n!=='composition'&&n!=='delai'&&n!=='gratuit')I[n].required=true;if(n==='pct'){I[n].min=1;I[n].max=90}if(n==='prix')I[n].min=1}

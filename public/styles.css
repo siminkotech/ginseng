@@ -99,3 +99,5 @@ footer ul{gap:0}
 #hd.solid #nav a:hover,#hd.solid #nav a[aria-current],#hd.solid .ib:hover{background:#ffffff1f}
 /* Cartes produits régulières */
 .pgrid .pc .pi img{width:100%;aspect-ratio:1;object-fit:contain;background:#fff}
+
+.pgrid:empty::after{content:'Nos produits arrivent bientôt.';grid-column:1/-1;text-align:center;padding:32px 0}

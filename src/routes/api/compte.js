@@ -13,13 +13,14 @@ export async function onRequestPost({request,env}){
   await sql('DELETE FROM hits WHERE k=?','compte:'+(request.headers.get('cf-connecting-ip')||'?')).run();
   const jeton=hasard();
   await env.DB.batch([sql('DELETE FROM sessions WHERE expire<?',Date.now()),sql('INSERT INTO sessions VALUES(?,?)',await empreinte(jeton),Date.now()+8*36e5)]);
-  return json({jeton});
+  return json({jeton,changer:!!c.temporaire});
  }
  // Créer ou réinitialiser exige la clé secrète ; changer exige la session et l'ancien mot de passe
  if(b.action==='creer'){if(b.cle!==env.ADMIN_TOKEN)return json({erreur:'clé secrète incorrecte'},401)}
  else if(b.action!=='changer'||!c||!await session(request,env)||await deriver(String(b.ancien??''),c.sel,env)!==c.hash)return json({erreur:'mot de passe actuel incorrect'},401);
  if(mdp.length<10||mdp.length>200)return json({erreur:'10 caractères au minimum'},400);
+ if(b.action==='changer'&&mdp===String(b.ancien))return json({erreur:'choisissez un mot de passe différent'},400);
  const sel=hasard();
- await env.DB.batch([sql("INSERT INTO reglages VALUES('proprio',?) ON CONFLICT(k) DO UPDATE SET v=excluded.v",JSON.stringify({sel,hash:await deriver(mdp,sel,env)})),sql('DELETE FROM sessions'),sql("INSERT INTO journal(action) VALUES('mot de passe propriétaire enregistré')")]);
+ await env.DB.batch([sql("INSERT INTO reglages VALUES('proprio',?) ON CONFLICT(k) DO UPDATE SET v=excluded.v",JSON.stringify({sel,hash:await deriver(mdp,sel,env),temporaire:b.action==='creer'})),sql('DELETE FROM sessions'),sql("INSERT INTO journal(action) VALUES('mot de passe propriétaire enregistré')")]);
  return json({ok:true});
 }

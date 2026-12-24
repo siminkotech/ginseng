@@ -1,0 +1,6 @@
+# GINSENG v7 (24/12/2026)
+- Boutique, accueil, blog, collections, comparateur : plus aucun produit ni article d'exemple. Faux témoignages d'aperçu et ajout automatique des 20 tisanes supprimés.
+- remise-a-zero.sql : efface en ligne commandes, stock, clients, messages, images, réglages (WhatsApp, textes, vendeur, FAQ, livraisons, codes) et le compte.
+- Accès admin : compte propriétaire uniquement (clé ADMIN_TOKEN pour le créer), changement du mot de passe obligatoire à la première entrée. Accès GESTION_TOKEN retiré.
+- Conservés : pages légales, FAQ d'origine, numéro WhatsApp d'origine, images du décor et photothèque.
+- Testé en local : pages vides, parcours du compte (API), remise à zéro. Non testé : écrans admin dans un navigateur, site en ligne, téléphone.

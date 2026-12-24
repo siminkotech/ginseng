@@ -21,7 +21,7 @@ function contenu(c){
  const site={edits,facebook:web(S.facebook),instagram:web(S.instagram),tiktok:web(S.tiktok),logo:img(S.logo),banniere:img(S.banniere),principale:coul(S.principale),accent:coul(S.accent),whatsapp:/^\d{8,15}$/.test(wa)?wa:'',...groupe(S,['telephone','email','adresse','pied'],200),textes:groupe(S.textes,['titre','slogan','intro','selection','rassure'],500),pages:groupe(S.pages,['mentions-legales','cgv','confidentialite'],12000),seo:Object.fromEntries(['accueil','boutique','contact','faq','blog'].map(k=>[k,groupe(S.seo?.[k],['titre','description'],200)]))};
  const temoignages=l(c?.temoignages).map(a=>({nom:t(a.nom,60),ville:t(a.ville,60),note:[1,2,3,4,5].includes(a.note)?a.note:0,texte:t(a.texte,600),publie:a.publie===true})).filter(a=>a.nom||a.texte);
  const nb=v=>Number.isInteger(v)&&v>0&&v<1e12?v:0,campagnes=l(c?.campagnes).map(x=>({id:/^c[a-z0-9]{1,20}$/.test(x.id)?x.id:'',nom:t(x.nom,60),canal:['whatsapp','instagram','facebook','tiktok'].includes(x.canal)?x.canal:'',cible:ids.includes(x.cible)?x.cible:'',budget:nb(x.budget),couverture:nb(x.couverture),cmdWa:nb(x.cmdWa),ventesWa:nb(x.ventesWa)})).filter(x=>x.id&&x.nom&&x.canal);
- return{campagnes,temoignages,site,options,categories:cats(c?.categories),galeries:Object.fromEntries(ids.map(id=>[id,[...new Set(l(c?.galeries?.[id]).filter(chemin))].slice(0,8)]).filter(x=>x[1].length)),produits:l(c?.produits).map(p=>({id:t(p.id,40).replace(/[^a-z0-9-]/g,''),nom:t(p.nom,80),categorie:t(p.categorie,40),description:t(p.description),composition:t(p.composition),prix:Number.isInteger(p.prix)&&p.prix>0?p.prix:0,photo:chemin(p.photo)?p.photo:''})).filter(p=>p.id&&p.nom&&!DATA.some(d=>d.id===p.id||d.nom===p.nom)),
+ return{retires:[...new Set(l(c?.retires).map(x=>t(x,40)))].filter(x=>/^p-[a-z0-9-]+$/.test(x)),campagnes,temoignages,site,options,categories:cats(c?.categories),galeries:Object.fromEntries(ids.map(id=>[id,[...new Set(l(c?.galeries?.[id]).filter(chemin))].slice(0,8)]).filter(x=>x[1].length)),produits:l(c?.produits).map(p=>({id:t(p.id,40).replace(/[^a-z0-9-]/g,''),nom:t(p.nom,80),categorie:t(p.categorie,40),description:t(p.description),composition:t(p.composition),prix:Number.isInteger(p.prix)&&p.prix>0?p.prix:0,photo:chemin(p.photo)?p.photo:''})).filter(p=>p.id&&p.nom&&!DATA.some(d=>d.id===p.id||d.nom===p.nom)),
   articles:l(c?.articles).map(a=>({titre:t(a.titre,120),texte:t(a.texte,4000),photo:photo(a.photo)})).filter(a=>a.titre),
   faq:l(c?.faq).map(q=>({q:t(q.q,200),r:t(q.r,1500)})).filter(q=>q.q&&q.r),
   livraisons:l(c?.livraisons).map(z=>({zone:t(z.zone,60),frais:Math.max(0,Math.round(Number(z.frais))||0),delai:t(z.delai,60),gratuit:Math.max(0,Math.round(Number(z.gratuit))||0)})).filter(z=>z.zone),
@@ -31,9 +31,9 @@ async function acces(request,env){
  if(!env.DB||!env.ADMIN_TOKEN||env.ADMIN_TOKEN.length<20)return json({erreur:'configuration'},503);
  await base(env);
  const j=jetonDe(request);
- if(env.GESTION_TOKEN?.length>=20&&j===env.GESTION_TOKEN)return'gestion';
- // La clé secrète n'ouvre plus l'administration dès que le compte propriétaire existe
- if(await compte(env)?await session(request,env):j===env.ADMIN_TOKEN)return'proprio';
+ // Seul le compte propriétaire ouvre l'administration, après changement du premier mot de passe
+ const c=await compte(env);
+ if(c&&await session(request,env))return c.temporaire?json({erreur:'changez d’abord votre mot de passe'},403):'proprio';
  return await limite(env,request,'adm',10)?json({erreur:'accès refusé'},401):json({erreur:'trop de demandes'},429);
 }
 export async function onRequestGet({request,env}){

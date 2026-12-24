@@ -10,33 +10,12 @@ export async function base(env){
 }
 const lire=async(env,k,d)=>{const r=await env.DB.prepare('SELECT v FROM reglages WHERE k=?').bind(k).first();// L'ancien numéro encore enregistré dans la base est remplacé par le nouveau
  return r?JSON.parse(r.v.replace(/610([ .-]?)64([ .-]?)09([ .-]?)82/g,'661$166$274$388')):d};
-export const VIDE={produits:[],articles:[],faq:[],codes:[],livraisons:[],galeries:{},options:{},categories:[],site:{},temoignages:[],campagnes:[]};
+export const VIDE={produits:[],articles:[],faq:[],codes:[],livraisons:[],galeries:{},options:{},categories:[],site:{},temoignages:[],campagnes:[],retires:[]};
 const echap=s=>String(s??'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 export const vignettes=p=>p.photos.length>1?`<div class="vignettes" style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:8px">${p.photos.map((s,i)=>`<button type="button" aria-pressed="${!i}" aria-label="Photo ${i+1}" style="padding:2px;cursor:pointer"><img src="${echap(s)}" alt="" style="width:56px;height:56px;object-fit:contain;display:block"></button>`).join('')}</div><script src="galerie.js" defer></script>`:'';
-// 20 tisanes ajoutées une seule fois dans la base : elles restent modifiables dans l'admin
-const TISANES=Array.from({length:20},(_,i)=>{const g=i<10,n=i%10+1;return{id:(g?'tisane-ginseng-':'tisane-goji-')+n,nom:(g?'Tisane Ginseng Cinq Trésors n° ':'Tisane mûre, goji et chrysanthème n° ')+n,categorie:'Tisanes',description:'Tisane en sachets.',composition:'',prix:50000,photo:'assets/galerie/'+(g?'tisane-ginseng-tresors':'tisane-mure-goji')+'.webp'}});
-let seme=false;
-async function semer(env){
- if(seme)return;
- if(!await lire(env,'tisanes',null)){
-  const c={...VIDE,...await lire(env,'contenu',VIDE)};
-  c.produits=[...c.produits,...TISANES.filter(t=>!c.produits.some(p=>p.id===t.id))];
-  const sql=(k,v)=>env.DB.prepare('INSERT INTO reglages VALUES(?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v').bind(k,JSON.stringify(v));
-  await env.DB.batch([sql('contenu',c),sql('tisanes',true)]);
- }
- // Mise à jour unique : boutique à 16 produits. Les n° 8 à 10 sont masqués, pas supprimés.
- if(!await lire(env,'tisanes16',null)){
-  const c={...VIDE,...await lire(env,'contenu',VIDE)},options={...c.options};
-  for(const g of['ginseng','goji'])for(const n of[8,9,10]){const id=`tisane-${g}-${n}`;options[id]={...options[id],actif:false}}
-  const sql=(k,v)=>env.DB.prepare('INSERT INTO reglages VALUES(?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v').bind(k,JSON.stringify(v));
-  await env.DB.batch([sql('contenu',{...c,options}),sql('tisanes16',true)]);
- }
- seme=true;
-}
 export async function reglages(env){
  if(!env.DB)return{produits:{},vendeur:{},contenu:VIDE};
  await base(env);
- await semer(env);
  return{...await lire(env,'site',{produits:{},vendeur:{}}),contenu:{...VIDE,...await lire(env,'contenu',VIDE)}};
 }
 export const jour=()=>new Date().toISOString().slice(0,10);

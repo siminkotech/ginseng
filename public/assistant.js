@@ -1,10 +1,10 @@
-const D={"produits": [{"nom": "Boîte de thé au ginseng", "prix": 15000, "description": "La boîte GINSENG, à garder chez soi ou à offrir.", "composition": "À compléter", "preparation": "À compléter"}, {"nom": "Sachet de thé au ginseng", "prix": 2000, "description": "Un sachet individuel pour une tasse.", "composition": "À compléter", "preparation": "À compléter"}], "faq": [{"question": "Comment commander ?", "reponse": "Ajoutez au panier, remplissez le formulaire. Nous vous rappelons pour confirmer."}, {"question": "Comment payer ?", "reponse": "Le moyen de paiement est confirmé avec vous. Aucun paiement n’est fait sur le site."}], "whatsapp": "224661667488"};
+const D={"produits": [], "faq": [{"question": "Comment commander ?", "reponse": "Ajoutez au panier, remplissez le formulaire. Nous vous rappelons pour confirmer."}, {"question": "Comment payer ?", "reponse": "Le moyen de paiement est confirmé avec vous. Aucun paiement n’est fait sur le site."}], "whatsapp": "224661667488"};fetch("/catalog.json").then(r=>r.json()).then(c=>{D.produits=D.produits.filter(p=>Object.values(c.items).some(i=>i.n===p.nom)).map(p=>({...p,prix:Object.values(c.items).find(i=>i.n===p.nom).p}))}).catch(()=>{});
 (()=>{
 const el=(t,p={},...c)=>{const e=Object.assign(document.createElement(t),p);e.append(...c);return e};
 fetch('/catalog.json').then(r=>r.json()).then(c=>{for(const p of D.produits){const i=Object.values(c.items).find(x=>x.n===p.nom);if(i)p.prix=i.p}}).catch(()=>{});
 const local=q=>{const s=q.toLowerCase();
  if(/malad|santé|soign|grossesse|enceinte|médic|tension|diab/.test(s))return 'Ce produit n’est pas un médicament. Demandez l’avis d’un professionnel de santé.';
- if(/prix|combien|coût|cout|boîte|boite|sachet/.test(s))return D.produits.map(p=>p.nom+' : '+p.prix+' GNF').join('. ')+'.';
+ if(/prix|combien|coût|cout|boîte|boite|sachet/.test(s))return D.produits.map(p=>p.nom+' : '+p.prix+' GNF').join('. ')||'Aucun produit en ligne pour le moment. Écrivez-nous sur WhatsApp.';
  if(/pay/.test(s))return D.faq[1].reponse;
  if(/command|achet/.test(s))return D.faq[0].reponse;
  if(/livr/.test(s))return 'Les frais de livraison sont confirmés avec vous sur WhatsApp avant validation.';

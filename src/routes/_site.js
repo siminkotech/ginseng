@@ -28,12 +28,9 @@ export function personnaliser(html,s,chemin){
   entre(/(id="selection"><div class="wrap"><h2>)[\s\S]*?(<\/h2>)/,x(t.selection));
   entre(/(<\/div><img src=")assets\/g-hero\.webp(")/,s.banniere);
  }
- // Aperçu pour la relecture : avis fictifs, toujours signalés comme exemples
- const demo=[['La commande sur WhatsApp a été simple et rapide.','Exemple 1'],['J’ai apprécié le goût, je le prends à ma pause.','Exemple 2'],['Livraison reçue comme convenu.','Exemple 3'],['Une jolie boîte, agréable à offrir.','Exemple 4']].map(([texte,nom])=>({texte,nom,note:5,publie:true}));
- const avis=s.apercu?demo:(s.temoignages||[]).filter(a=>a.publie&&a.nom&&a.texte);
- if(p==='/'&&avis.length){const bloc='<section class="sec" id="temoignages"><div class="wrap"><h2>'+(s.apercu?'Témoignages (exemples fictifs, pour l’aperçu)':'Témoignages de nos clients')+'</h2><div style="display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))">'+avis.map(a=>'<figure style="margin:0;padding:18px;border:1px solid var(--line);border-radius:16px">'+(a.note?`<div role="img" aria-label="${a.note} sur 5">${'★'.repeat(a.note)+'☆'.repeat(5-a.note)}</div>`:'')+`<blockquote style="margin:8px 0">${x(a.texte)}</blockquote><figcaption>${x([a.nom,a.ville].filter(Boolean).join(', '))}</figcaption></figure>`).join('')+'</div></div></section>';
-  html=html.replace('</main>',()=>bloc+'</main>');
-  if(s.apercu)html=html.replace('</head>',()=>'<meta name="robots" content="noindex"></head>')}
+ const avis=(s.temoignages||[]).filter(a=>a.publie&&a.nom&&a.texte);
+ if(p==='/'&&avis.length){const bloc='<section class="sec" id="temoignages"><div class="wrap"><h2>'+'Témoignages de nos clients'+'</h2><div style="display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))">'+avis.map(a=>'<figure style="margin:0;padding:18px;border:1px solid var(--line);border-radius:16px">'+(a.note?`<div role="img" aria-label="${a.note} sur 5">${'★'.repeat(a.note)+'☆'.repeat(5-a.note)}</div>`:'')+`<blockquote style="margin:8px 0">${x(a.texte)}</blockquote><figcaption>${x([a.nom,a.ville].filter(Boolean).join(', '))}</figcaption></figure>`).join('')+'</div></div></section>';
+  html=html.replace('</main>',()=>bloc+'</main>');}
  const page=s.pages?.[nom];
  if(page){const titre=html.match(/<h1>[\s\S]*?<\/h1>/)?.[0]||'';
   entre(/(<main id="main"><section class="sec page"><div class="wrap">)[\s\S]*?(<\/div><\/section><\/main>)/,titre+page.split('\n').filter(l=>l.trim()).map(l=>l.startsWith('## ')?'<h2>'+x(l.slice(3))+'</h2>':'<p>'+x(l)+'</p>').join(''))}
