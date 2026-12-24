@@ -1,5 +1,5 @@
 // Paramètres : textes, images et liens de chaque page du site
-const PAGES=[['commun','En-tête et pied de page (toutes les pages)','/'],['accueil','Accueil','/'],...['boutique','collections','comparateur','contact','faq','blog','suivi','cgv','confidentialite','mentions-legales'].map(p=>[p,p,'/'+p])];
+const PAGES=[['commun','En-tête et pied de page (toutes les pages)','/'],['accueil','Accueil','/'],...['boutique','contact','faq','blog','suivi','cgv','confidentialite','mentions-legales'].map(p=>[p,p,'/'+p])];
 const net=s=>(s||'').replace(/[\t\n\r ]+/g,' ').trim();
 async function parametresUI(){
  const z=$('#t-param'),S=(await api()).reglages.contenu.site;

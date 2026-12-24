@@ -1,3 +1,8 @@
+# GINSENG v8 (24/12/2026)
+- Retirés : entrées « Nos thés », « Le ginseng », Collections, Comparer ; les deux sections de l’accueil et les deux pages. La base de données n’est pas touchée.
+- Les produits ajoutés s’affichent dans « La boutique », plus sur l’accueil.
+- Testé en local (codes des pages). Non vérifié à l’écran ni en ligne.
+
 # GINSENG v7 (24/12/2026)
 - Boutique, accueil, blog, collections, comparateur : plus aucun produit ni article d'exemple. Faux témoignages d'aperçu et ajout automatique des 20 tisanes supprimés.
 - remise-a-zero.sql : efface en ligne commandes, stock, clients, messages, images, réglages (WhatsApp, textes, vendeur, FAQ, livraisons, codes) et le compte.
